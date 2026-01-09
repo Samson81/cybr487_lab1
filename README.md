@@ -1,8 +1,19 @@
 # Group Alpha
 ## CYBR 487
 
-# Requirements
-Run the following:  
-- `python3 -m venv venv`  
-- `source venv/bin/activate`
-- `pip install -r requirements.txt`
+# Setup and Running
+
+## 1 - Cloning the Repository
+1. Make sure git and python 3 are installed on your computer  
+3. In a new terminal, run the command:
+- `git clone https://github.com/Samson81/cybr487_lab1.git`
+4. Run the command to move into the repository's directory:
+- `cd cybr487_lab1`
+
+## 2 - Setting Up Virtual Environment and Requirements
+Run the following in the same terminal/directory:  
+1. `python3 -m venv venv`  
+2. `source venv/bin/activate`
+3. `pip install -r requirements.txt`
+
+**Note:** Using python version 3.13.9
