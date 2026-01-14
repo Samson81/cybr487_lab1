@@ -10,16 +10,16 @@
 4. Run the command to move into the repository's directory:
 - `cd cybr487_lab1`
 
-## 2 - Setting Up Virtual Environment and Requirements
+## 2 - Setting up Virtual Environment and Requirements
 Run the following in the same terminal/directory:  
 1. `python3 -m venv venv`  
 2. `source venv/bin/activate`
 3. `pip install -r requirements.txt`
 
-## 3 - Running network analyzer
-Run the following in the cyber487_lab1 directory
+## 3 - Running Network Analyzer
+Run the following in the cyber487\_lab1 directory
 1. `sudo python3 analyzer.py -i <ip_address>`
 
-The IP addreses that responded will display below
+The IP addresses that responded will display below
 
 **Note:** Using python version 3.13.9

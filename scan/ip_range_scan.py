@@ -7,13 +7,16 @@ Provides:
  - scan() method
 '''
 
-from scapy.all import *
-import scan.scans as scans
+import pkgutil
+import importlib
+import scan.plugins as scans
+import ipaddress
 
 class Scan:
-    def __init__(self, ip_range: str,
-                  timeout : int = 2, 
-                  scan_type : str = "arp") -> None:
+    def __init__(self, 
+                 ip_range: str | list[str],
+                 timeout : int = 2, 
+                 scan_type : str = "arp") -> None:
         '''
         Initialization of the Scan class
         
@@ -30,12 +33,34 @@ class Scan:
         self._scan_type = scan_type
         self._seen_ips = []
 
+        self._plugins = self._load_plugins()
+
+    def _load_plugins(self):
+        plugins = {}
+
+        for plugin in pkgutil.iter_modules(scans.__path__):
+            module = importlib.import_module(f"{scans.__name__}.{plugin.name}")
+
+            scan_name = getattr(module, "SCAN_TYPE", "")
+            scan_function = getattr(module, "scan", "")
+
+            if scan_name != "" and callable(scan_function):
+                plugins[scan_name] = scan_function
+            else:
+                print(f"Invalid Plugin Loaded: {plugin.name}\nSkipping!!!")
+
+        return plugins
+
+    
     def scan(self) -> list[str]:
-        match self._scan_type.lower():
-            case "arp":
-                self._seen_ips = scans.scan_arp(self._ip_range, self._timeout)
-            case _:
-                print(f"Undefined Scan Type: {self._scan_type}\nUsing ARP")
-                self._seen_ips = scans.scan_arp(self._ip_range, self._timeout)
+        scan_function = self._plugins.get(self._scan_type)
+        
+        if not scan_function: 
+            print(f"Undefined Scan Type {self._scan_type}\n Using ARP.")
+            scan_function = self._plugins.get(self._scan_type)
+        
+        self._seen_ips = scan_function(self._ip_range, self._timeout)
+
+        temp_list = sorted(self._seen_ips, key=ipaddress.IPv4Address)
 
         return self._seen_ips
