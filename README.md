@@ -18,7 +18,7 @@ Run the following in the same terminal/directory:
 
 ## 3 - Running network analyzer
 Run the following in the cyber487_lab1 directory
-1. 'sudo python3 analyzer.py -i <ip_address>
+1. `sudo python3 analyzer.py -i <ip_address>`
 
 The IP addreses that responded will display below
 
