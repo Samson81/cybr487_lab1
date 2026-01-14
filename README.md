@@ -16,4 +16,10 @@ Run the following in the same terminal/directory:
 2. `source venv/bin/activate`
 3. `pip install -r requirements.txt`
 
+## 3 - Running network analyzer
+Run the following in the cyber487_lab1 directory
+1. `sudo python3 analyzer.py -i <ip_address>`
+
+The IP addreses that responded will display below
+
 **Note:** Using python version 3.13.9
