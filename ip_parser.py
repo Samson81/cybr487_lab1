@@ -1,7 +1,5 @@
 import ipaddress
 
-
-
 def normalize_cidr(ip_input):
     try:
         #Written by AI
@@ -25,8 +23,6 @@ def normalize_cidr(ip_input):
                 
         except ValueError:
             return None
-            
-        
     
     original_parts = len(ip_input.split('.'))
     prefix_map = {
@@ -39,8 +35,7 @@ def normalize_cidr(ip_input):
     prefix = prefix_map.get(original_parts, 32)
 
     full_ip = '.'.join(parts)
-    print(full_ip)
-    
+    #print(full_ip)
 
     try:
         network = ipaddress.ip_network(f"{full_ip}/{prefix}", strict = False)
