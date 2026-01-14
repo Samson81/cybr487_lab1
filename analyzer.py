@@ -8,9 +8,11 @@ from ip_parser import normalize_cidr
 def analyze(args):
 	normalized = normalize_cidr(args.ip)
 	scanner = Scan(normalized)
-	results = scanner.scan()
-	
-	print(results)
+    results = scanner.scan()
+    print("\nHere are all of the available IP addresses\n")
+	for result in results:
+	    print(f"{result}\n")
+         
 
 #helper function for bad input\flags message
 def print_usage():
