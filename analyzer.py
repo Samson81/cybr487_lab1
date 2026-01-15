@@ -44,11 +44,12 @@ def analyze(args: argparse.Namespace) -> None:
         print("| " + " | ".join(f"{j:<15}" for j in row) + " |")
         print("+-----------------" * cols + "+")
 
-def main(args: argparse.Namespace) -> None:
+def main(args: argparse.Namespace, parser: argparse.ArgumentParser) -> None:
     """The main function for argparse.py
 
     Args:
         args (argparse.Namespace): The command-line arguments passed into main
+        parse (argparse.ArgumentParser): The command-line argument parser
     """
     if args.ip is not None:
         analyze(args)
@@ -65,4 +66,4 @@ if __name__ == "__main__":
 
     #send args to main
     args = parser.parse_args()
-    main(args)
+    main(args, parser)
