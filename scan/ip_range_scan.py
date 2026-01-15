@@ -18,13 +18,10 @@ class Scan:
                  scan_type : str = "arp") -> None:
         """Initialization of the Scan class
 
-        :param self:
-        :param ip_range: An IP range in CIDR notation (e.g 192.168.1.0/24)
-        :type ip_range: str
-        :param timeout: The max time in seconds to wait for a packet
-        :type timeout: int
-        :param scan_type: What type packet to use in the scan
-        :type scan_type: str
+        Args:
+            ip_range: A string or list that represents the range of IP addresses in CIDR notation.
+            timeout: An integer that represents the time in seconds to wait for a packet.
+            scan_type: A string that indicates what scan to run. (should be defined in the plugin)
         """
         self._ip_range = ip_range
         self._timeout = timeout
@@ -33,7 +30,12 @@ class Scan:
 
         self._plugins = self._load_plugins()
 
-    def _load_plugins(self):
+    def _load_plugins(self) -> dict:
+        """Loads the plugins located in scan/plugins
+
+        Returns:
+            A dictionary of all the loaded plugins.
+        """
         plugins = {}
 
         for plugin in pkgutil.iter_modules(scans.__path__):

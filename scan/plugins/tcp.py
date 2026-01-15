@@ -1,14 +1,14 @@
 """Function for scanning IP ranges with ICMP packets
 """
 
-from scapy.all import *
+from scapy.all import IP, TCP, conf, sr
 
 SCAN_TYPE = "tcp"
 
 def scan(ip: str,
          timeout: int = 2) -> list[str]:
     """Performs a TCP packet scan on the provided IP range.
-    
+
     Args:
         ip: A string or list that contain the IP addresses to check
 
@@ -32,6 +32,6 @@ def scan(ip: str,
     seen_ips = []
 
     for pack in ans:
-        seen_ips.append(pack.answer[IP].src) 
+        seen_ips.append(pack.answer[IP].src)
 
     return seen_ips
