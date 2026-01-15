@@ -12,7 +12,7 @@ def analyze(args: argparse.Namespace) -> None:
     """The function to analyze the given network
 
     Args:
-        args: The command-line arguments passed into main
+        args (argparse.Namespace): The command-line arguments passed into main
 
     Raises:
         ValueError: If the passed in IP address range is not valid
@@ -48,7 +48,7 @@ def main(args: argparse.Namespace) -> None:
     """The main function for argparse.py
 
     Args:
-        args: The command-line arguments passed into main
+        args (argparse.Namespace): The command-line arguments passed into main
     """
     if args.ip is not None:
         analyze(args)

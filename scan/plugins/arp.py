@@ -10,10 +10,11 @@ def scan(ip: str | list[str],
     """Performs an ARP packet scan on the provided IP range.
 
     Args:
-        ip: A string or list that contain the IP addresses to check
+        ip (str | list[str]): A string or list that contain the IP addresses to check
+        timeout (int): The time in seconds to wait for a packet
 
     Returns:
-        A list of the IP addresses that responded
+        str: A list of the IP addresses that responded
     """
     conf.verb = 0
 

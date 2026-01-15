@@ -5,15 +5,16 @@ from scapy.all import IP, ICMP, sr, conf
 
 SCAN_TYPE = "icmp"
 
-def scan(ip: str,
+def scan(ip: (str | list[str]),
          timeout: int = 2) -> list[str]:
     """Performs an ICMP packet scan on the provided IP range.
 
     Args:
-        ip: A string or list that contain the IP addresses to check
+        ip (str | list[str]): A string or list that contain the IP addresses to check
+        timeout (int): The time in seconds to wait for a packet
 
     Returns:
-        A list of the IP addresses that responded
+        list[str]: A list of the IP addresses that responded
     """
     conf.verb = 0
 
