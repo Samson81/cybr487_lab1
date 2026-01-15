@@ -8,7 +8,7 @@ from unittest.mock import Mock, patch
 #sdd parent directory to path so we can import analyzer
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), '..')))
 
-from analyzer import analyze, main
+from analyzer import main
 
 @patch('analyzer.Scan')
 @patch('analyzer.normalize_cidr')

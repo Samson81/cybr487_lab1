@@ -15,7 +15,11 @@ def scan_network(args: argparse.Namespace) -> None:
     Raises:
         ValueError: If the passed in IP address range is not valid
     """
-    term_size = os.get_terminal_size().columns
+    try:
+        term_size = os.get_terminal_size().columns
+    except OSError:
+        term_size = 80
+    
     cols = term_size // 17 - 2
 
     normalized = normalize_cidr(args.ip)

@@ -15,7 +15,7 @@ def main(args: argparse.Namespace, parser: argparse.ArgumentParser) -> None:
         args (argparse.Namespace): The command-line arguments passed into main
         parse (argparse.ArgumentParser): The command-line argument parser
     """
-    if args.self:
+    if args.selfscan:
         scan_self(args)
     elif args.ip is not None:
         scan_network(args)
@@ -27,7 +27,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(usage='%(prog)s [options]')
     parser.add_argument('-i', '--ip', help="The IP range to scan")
     parser.add_argument('-p', '--protocol', help='The type of scan to perform. Default "arp"')
-    parser.add_argument('-s', '--self', action='store_true', help="Scans the user's /proc system")
+    parser.add_argument('-s', '--selfscan', action='store_true', help="Scans the user's /proc system")
     parser.add_argument('-t', '--timeout',
                         help='The time in seconds to wait for a packet. Default 2 seconds')
 
