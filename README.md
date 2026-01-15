@@ -22,4 +22,7 @@ Run the following in the cyber487\_lab1 directory
 
 The IP addresses that responded will display below
 
+## Documentation
+Here is the online [documentation](https://samson81.github.io/cybr487_lab1_gitpage/).
+
 **Note:** Using python version 3.13.9
