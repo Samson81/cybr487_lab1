@@ -1,45 +1,56 @@
+"""Function for normalizing IP addresses to CIDR notation
+"""
+
 import ipaddress
 
-def normalize_cidr(ip_input):
+def normalize_cidr(ip_input: str) -> str:
+    """Takes an IP address, range of IP addresses, or partial IP address
+    and normalizes it to CIDR notation.
+
+    Args:
+        ip_input: A string representing an IPv4 address range
+
+    Returns:
+        A string representing the IP range in CIDR notation
+    """
     try:
-        #Written by AI
+        # Written by AI
+        # Prompt: Write a line in python that validates an IP address range
         network = ipaddress.ip_network(ip_input, strict=False)
         return str(network)
-    
+
     except ValueError:
-        pass 
-    
+        pass
+
     parts = ip_input.split('.')
 
     while len(parts) < 4:
         parts.append('0')
-    
+
     for part in parts:
         try:
             octet = int(part)
 
-            if octet <0 or octet > 255:
+            if octet < 0 or octet > 255:
                 return None
-                
+
         except ValueError:
             return None
-    
+
     original_parts = len(ip_input.split('.'))
-    prefix_map = {
+    suffix_map = { # For CIDR notation
         1: 8,
         2: 16,
         3: 24,
         4: 32
     }
 
-    prefix = prefix_map.get(original_parts, 32)
+    suffix = suffix_map.get(original_parts, 32)
 
     full_ip = '.'.join(parts)
-    #print(full_ip)
 
     try:
-        network = ipaddress.ip_network(f"{full_ip}/{prefix}", strict = False)
+        network = ipaddress.ip_network(f"{full_ip}/{suffix}", strict = False)
         return str(network)
     except ValueError:
         return None
-    

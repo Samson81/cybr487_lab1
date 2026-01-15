@@ -1,23 +1,22 @@
-'''
-Function for scanning IP ranges with ARP packets
-'''
+"""Function for scanning IP ranges with ARP packets
+"""
 
-from scapy.all import *
+from scapy.all import Ether, ARP, srp, conf
 
 SCAN_TYPE = "arp"
 
-def scan(ip: str,
+def scan(ip: str | list[str],
          timeout: int = 2) -> list[str]:
-    '''
-    scan performs an ARP packet scan on all ip addresses provided
-    
-    :param ip: The IP addresses in CIDR notation to scan.
-    :type ip: str
-    :param timeout: How long the scan should wait before timeout.
-    :type timeout: int
-    :return: A list of all IP addresses that responded to an ARP packet.
-    :rtype: list[str]
-    '''
+    """Performs an ARP packet scan on the provided IP range.
+
+    Args:
+        ip: A string or list that contain the IP addresses to check
+
+    Returns:
+        A list of the IP addresses that responded
+    """
+    conf.verb = 0
+
     eth_packet = Ether()
     arp_packet = ARP()
 
@@ -31,7 +30,6 @@ def scan(ip: str,
     seen_ips = []
 
     for pack in ans:
-        seen_ips.append(pack.answer[ARP].psrc) # The source IP for the returned 'is-at' packet 
+        seen_ips.append(pack.answer[ARP].psrc) # The source IP for the returned 'is-at' packet
 
     return seen_ips
-

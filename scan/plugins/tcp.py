@@ -1,24 +1,22 @@
-'''
-Function for scanning IP ranges with ICMP packets
-'''
+"""Function for scanning IP ranges with ICMP packets
+"""
 
-from scapy.all import *
+from scapy.all import IP, TCP, conf, sr
 
 SCAN_TYPE = "tcp"
 
 def scan(ip: str,
          timeout: int = 2) -> list[str]:
-    '''
-    scan performs an TCP packet scan on all ip addresses provided
-    
-    :param ip: The IP addresses in CIDR notation to scan.
-    :type ip: str
-    :param timeout: How long the scan should wait before timeout.
-    :type timeout: int
-    :return: A list of all IP addresses that responded to an ARP packet.
-    :rtype: list[str]
-    '''
+    """Performs a TCP packet scan on the provided IP range.
+
+    Args:
+        ip: A string or list that contain the IP addresses to check
+
+    Returns:
+        A list of the IP addresses that responded
+    """
     conf.verb = 0
+    print("**WARNING**: This scan is usually not very fast.")
 
     ip_packet = IP()
     tcp_packet = TCP()
@@ -34,6 +32,6 @@ def scan(ip: str,
     seen_ips = []
 
     for pack in ans:
-        seen_ips.append(pack.answer[IP].src) 
+        seen_ips.append(pack.answer[IP].src)
 
     return seen_ips
