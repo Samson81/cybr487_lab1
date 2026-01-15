@@ -19,9 +19,9 @@ class Scan:
         """Initialization of the Scan class
 
         Args:
-            ip_range: A string or list that represents the range of IP addresses in CIDR notation.
-            timeout: An integer that represents the time in seconds to wait for a packet.
-            scan_type: A string that indicates what scan to run. (should be defined in the plugin)
+            ip_range (str | list[str]): A string or list that represents the range of IP addresses in CIDR notation.
+            timeout (int): An integer that represents the time in seconds to wait for a packet.
+            scan_type (str): A string that indicates what scan to run. (should be defined in the plugin)
         """
         self._ip_range = ip_range
         self._timeout = timeout
@@ -34,7 +34,7 @@ class Scan:
         """Loads the plugins located in scan/plugins
 
         Returns:
-            A dictionary of all the loaded plugins.
+            dict: A dictionary of all the loaded plugins.
         """
         plugins = {}
 
@@ -54,6 +54,9 @@ class Scan:
 
     def scan(self) -> list[str]:
         """Calls the chosen scan types scan function with
+
+        Returns:
+            list[str]: The list of IP addresses that responded, sorted
         """
         scan_function = self._plugins.get(self._scan_type)
 

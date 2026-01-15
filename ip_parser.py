@@ -8,10 +8,10 @@ def normalize_cidr(ip_input: str) -> str:
     and normalizes it to CIDR notation.
 
     Args:
-        ip_input: A string representing an IPv4 address range
+        ip_input (str): A string representing an IPv4 address range
 
     Returns:
-        A string representing the IP range in CIDR notation
+        str: A string representing the IP range in CIDR notation
     """
     try:
         # Written by AI
