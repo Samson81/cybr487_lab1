@@ -20,7 +20,7 @@ def main(args: argparse.Namespace, parser: argparse.ArgumentParser) -> None:
         scan_self(args) 
     elif args.ip is not None:
         results = scan_network(args)
-        display_results(results, args.traceroute, args.timeout)
+        display_results(results, args.protocol, args.traceroute, args.timeout)
     else:
         parser.print_help()
 

@@ -31,17 +31,3 @@ def scan_network(args: argparse.Namespace) -> list[str]:
 
     scanner = Scan(normalized, timeout=timeout, scan_type=scan_type)
     return scanner.scan()
-
-#    while len(results) % cols != 0:
-#        results.append('') # Padding out for the final line
-#
-#    print("IP Addresses That Responded:")
-#    print("+-----------------" * cols + "+")
-#
-#    for i in range(len(results) // cols):
-#        # Creates the rows of IP addresses
-#        row = [results[x] for x in range(i * cols, i * cols + cols)]
-#
-#        # Dislays the rows in a nice table
-#        print("| " + " | ".join(f"{j:<15}" for j in row) + " |")
-#        print("+-----------------" * cols + "+")
