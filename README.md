@@ -25,4 +25,7 @@ The IP addresses that responded will display below
 ## Documentation
 Here is the online [documentation](https://samson81.github.io/cybr487_lab1_gitpage/).
 
+Code style guide is Google's Python Style Guide https://google.github.io/styleguide/pyguide.html
+
+
 **Note:** Using python version 3.13.9
