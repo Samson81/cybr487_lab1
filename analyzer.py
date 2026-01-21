@@ -7,7 +7,7 @@ import os
 import argparse
 from netscan import scan_network
 from selfscan import scan_self
-from report import display_results
+from report import netscan_report, selfscan_report
 
 def main(args: argparse.Namespace, parser: argparse.ArgumentParser) -> None:
     """The main function for argparse.py
@@ -17,10 +17,11 @@ def main(args: argparse.Namespace, parser: argparse.ArgumentParser) -> None:
         parse (argparse.ArgumentParser): The command-line argument parser
     """
     if args.selfscan:
-        scan_self(args) 
+        results = scan_self()
+        selfscan_report(results)
     elif args.ip is not None:
         results = scan_network(args)
-        display_results(results, args.protocol, args.traceroute, args.timeout)
+        netscan_report(results, args.protocol, args.traceroute, args.timeout)
     else:
         parser.print_help()
 
