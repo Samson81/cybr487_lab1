@@ -2,6 +2,7 @@
 """
 
 from scapy.all import *
+import logging
 
 # The string to put into the program to call this
 SCAN_TYPE = "arp"
@@ -20,6 +21,7 @@ def scan(ip: str | list[str],
         str: A list of the IP addresses that responded
     """
     conf.verb = 0
+    logging.getLogger("scapy.runtime").setLevel(logging.ERROR)
 
     eth_packet = Ether()
     arp_packet = ARP()

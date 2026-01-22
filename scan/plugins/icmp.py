@@ -2,6 +2,7 @@
 """
 
 from scapy.all import *
+import logging
 
 # The string to put into the program to call this
 SCAN_TYPE = "icmp"
@@ -22,6 +23,7 @@ def scan(ip: (str | list[str]),
         list[str]: A list of the IP addresses that responded
     """
     conf.verb = 0
+    logging.getLogger("scapy.runtime").setLevel(logging.ERROR)
 
     ip_packet = IP()
     icmp_packet = ICMP()
