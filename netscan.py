@@ -27,7 +27,14 @@ def scan_network(args: argparse.Namespace) -> list[str]:
         raise ValueError(f"{args.ip} is not a valid IPv4 range")
 
     scan_type = args.protocol if args.protocol else "arp"
-    timeout = int(args.timeout) if args.timeout else 2
+
+    try:
+        timeout = int(args.timeout)
+    except ValueError:
+        try:
+            timeout = float(args.timeout) 
+        except ValueError:
+            timeout = 2
 
     scanner = Scan(normalized, timeout=timeout, scan_type=scan_type)
     return scanner.scan()

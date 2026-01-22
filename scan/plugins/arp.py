@@ -1,13 +1,16 @@
 """Function for scanning IP ranges with ARP packets
 """
 
-from scapy.all import Ether, ARP, srp, conf
+from scapy.all import *
 
+# The string to put into the program to call this
 SCAN_TYPE = "arp"
 
 def scan(ip: str | list[str],
          timeout: int = 2) -> list[str]:
     """Performs an ARP packet scan on the provided IP range.
+
+    Sends an ARP "Who is at x.x.x.x? Tell y.y.y.y" packet to each IP address.
 
     Args:
         ip (str | list[str]): A string or list that contain the IP addresses to check
@@ -27,7 +30,7 @@ def scan(ip: str | list[str],
 
     packet = eth_packet/arp_packet
 
-    ans, unans = srp(packet, timeout=timeout, verbose=False)
+    ans, unans = srp(packet, timeout=timeout, verbose=0)
     seen_ips = []
 
     for pack in ans:
