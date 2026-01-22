@@ -31,6 +31,10 @@ def scan_network(args: argparse.Namespace) -> set[str]:
             timeout = float(args.timeout) 
         except ValueError:
             timeout = 2
+        except:
+            timeout = 2
+    except:
+        timeout = 2
 
     scanner = Scan(normalized, timeout=timeout, scan_type=scan_type)
     return scanner.scan()
