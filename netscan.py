@@ -1,7 +1,6 @@
 """Function for performing the network scan
 """
 
-import os
 import argparse
 from ip_parser import normalize_cidr
 from scan.ip_range_scan import Scan
@@ -15,12 +14,6 @@ def scan_network(args: argparse.Namespace) -> list[str]:
     Raises:
         ValueError: If the passed in IP address range is not valid
     """
-    try:
-        term_size = os.get_terminal_size().columns
-    except OSError:
-        term_size = 80
-    
-    cols = term_size // 17 - 2
 
     normalized = normalize_cidr(args.ip)
     if not normalized:
