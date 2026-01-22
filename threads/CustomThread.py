@@ -12,8 +12,12 @@ class CustomThread(threading.Thread):
     """A custom wrapper for threading.Thread that allows for
      obtaining the return value of the called function
     """
-    def __init__(self, target, **kwargs):
-        """
+    def __init__(self, target: function, **kwargs: dict) -> None:
+        """The init function for CustomThread
+
+        Args:
+            target (function): The function to run
+            kwargs (dict): The keyword arguments to pass into the function
         """
         super().__init__()
         if kwargs is None:
@@ -29,6 +33,9 @@ class CustomThread(threading.Thread):
 # Borrowed from https://timotk.github.io/posts/a-terminal-spinner-in-python/
 def loading(not_done: threading.Event) -> None:
     """A simple loading bar to show the program is still running
+
+    Args:
+        not_done (threading.Event): The event to stop the loading bar
     """
     spinners = ["|", "/", "-", "\\"]
     for c in itertools.cycle(spinners):
