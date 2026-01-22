@@ -10,17 +10,18 @@ import pkgutil
 import importlib
 import scan.plugins as scans
 import ipaddress
+from threads.CustomThread import CustomThread, loading, NOT_DONE
 
 class Scan:
     def __init__(self,
                  ip_range: str | list[str],
-                 timeout : int = 2,
+                 timeout : int | float = 2,
                  scan_type : str = "arp") -> None:
         """Initialization of the Scan class
 
         Args:
             ip_range (str | list[str]): A string or list that represents the range of IP addresses in CIDR notation.
-            timeout (int): An integer that represents the time in seconds to wait for a packet.
+            timeout (int | float): An integer or float that represents the time in seconds to wait for a packet.
             scan_type (str): A string that indicates what scan to run. (should be defined in the plugin)
         """
         self._ip_range = ip_range
@@ -32,6 +33,12 @@ class Scan:
 
     def _load_plugins(self) -> dict:
         """Loads the plugins located in scan/plugins
+
+        Plugins that come by default:
+        - arp
+        - icmp
+        - nmap
+        - tcp
 
         Returns:
             dict: A dictionary of all the loaded plugins.
@@ -52,11 +59,13 @@ class Scan:
         return plugins
 
 
-    def scan(self) -> list[str]:
-        """Calls the chosen scan types scan function with
+    def scan(self) -> set[str]:
+        """Calls the chosen scan types scan function with the IP range
+
+        Scans the given IP range
 
         Returns:
-            list[str]: The list of IP addresses that responded, sorted
+            set[str]: The set of IP addresses that responded, sorted
         """
         scan_function = self._plugins.get(self._scan_type)
 
@@ -64,8 +73,19 @@ class Scan:
             print(f"Undefined Scan Type {self._scan_type}\n Using ARP.")
             scan_function = self._plugins.get(self._scan_type)
 
-        self._seen_ips = scan_function(self._ip_range, self._timeout)
+        t1 = CustomThread(scan_function, ip=self._ip_range, timeout=self._timeout)
+        t2 = CustomThread(loading, not_done=NOT_DONE) # Creates a loading spinner
 
-        temp_list = sorted(self._seen_ips, key=ipaddress.IPv4Address)
+        t1.start()
+        t2.start()
+
+        t1.join()
+        NOT_DONE.set() # Set event for loading bar
+        t2.join()
+
+        self._seen_ips = t1.result
+
+        # Sorts the IP addresses and removes duplicates
+        temp_list = set(sorted(self._seen_ips, key=ipaddress.IPv4Address))
 
         return temp_list

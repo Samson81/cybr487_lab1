@@ -3,3 +3,6 @@
 **/__pycache__
 **/.idea
 **/.vscode
+
+# Prevent you from actually pushing docs
+docs/
