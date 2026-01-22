@@ -13,10 +13,8 @@ from netscan import scan_network
 
 @patch('netscan.Scan')
 @patch('netscan.normalize_cidr')
-@patch('netscan.os.get_terminal_size')
-def test_scan_network_valid_ip(mock_term_size, mock_normalize, mock_scan_class):
+def test_scan_network_valid_ip(mock_normalize, mock_scan_class):
     """Test scan_network with valid IP address"""
-    mock_term_size.return_value = Mock(columns=85)
     mock_normalize.return_value = '192.168.1.0/24'
     mock_scan_instance = Mock()
     mock_scan_instance.scan.return_value = ['192.168.1.1', '192.168.1.2']
@@ -31,10 +29,8 @@ def test_scan_network_valid_ip(mock_term_size, mock_normalize, mock_scan_class):
 
 @patch('netscan.Scan')
 @patch('netscan.normalize_cidr')
-@patch('netscan.os.get_terminal_size')
-def test_scan_network_uses_defaults(mock_term_size, mock_normalize, mock_scan_class):
+def test_scan_network_uses_defaults(mock_normalize, mock_scan_class):
     """Test scan_network uses default scan type and timeout"""
-    mock_term_size.return_value = Mock(columns=85)
     mock_normalize.return_value = '192.168.1.0/24'
     mock_scan_instance = Mock()
     mock_scan_instance.scan.return_value = []
@@ -49,7 +45,7 @@ def test_scan_network_uses_defaults(mock_term_size, mock_normalize, mock_scan_cl
 @patch('analyzer.scan_network')
 def test_main_with_ip_calls_scan_network(mock_scan_network):
     """Test main calls scan_network when IP is provided"""
-    args = argparse.Namespace(ip='192.168.1.0/24', selfscan=False, protocol=None, timeout=None)
+    args = argparse.Namespace(ip='192.168.1.0/24', selfscan=False, protocol=None, timeout=None, traceroute=None)
     mock_parser = Mock()
     
     main(args, mock_parser)
@@ -60,7 +56,7 @@ def test_main_with_ip_calls_scan_network(mock_scan_network):
 @patch('analyzer.scan_network')
 def test_main_without_ip_does_not_call_scan_network(mock_scan_network):
     """Test main doesn't call scan_network when IP is None"""
-    args = argparse.Namespace(ip=None, selfscan=False, protocol=None, timeout=None)
+    args = argparse.Namespace(ip=None, selfscan=False, protocol=None, timeout=None, traceroute=None)
     mock_parser = Mock()
     
     main(args, mock_parser)
