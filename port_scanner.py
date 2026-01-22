@@ -1,9 +1,9 @@
 """Port scanning functionality
 """
 import socket
+from scapy.all import sr1, IP, TCP
 
-
-def scan_ports(ip: str, timeout: int = 2) -> list[str]:
+def scan_ports(ip: str, timeout: int = 0.5) -> dict[int, str]:
     common_ports = {20: "FTP",
                     21: "FTP",
                     22: "SSH",
@@ -19,25 +19,19 @@ def scan_ports(ip: str, timeout: int = 2) -> list[str]:
                     194: "IRC",
                     443: "HTTPS"
                     }
-    open_ports = []
-    client_socket = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
-    client_socket.settimeout(timeout)
+    open_ports = {}
     
-    for port, protocol in common_ports:
+    for port, protocol in common_ports.items():
+        # Send SYN packet
+        syn_packet = IP(dst=ip)/TCP(dport=port, flags="S")
+        response = sr1(syn_packet, timeout=timeout, verbose=0)
         
-        result = client_socket.connect_ex(ip, port)
-        if result == 0:
-            open_ports.append(f"{port}: {protocol}")
-
-            
+        #print(f"    Checking port {port}...")
+        
+        # Check if we got SYN-ACK (port open)
+        if response and response.haslayer(TCP):
+            if response[TCP].flags == 0x12:  # SYN-ACK (0x12 = SA)
+                open_ports[port] = protocol
        
     return open_ports
-
-
     
-    
-   
-
-
-
-
