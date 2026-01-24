@@ -4,6 +4,7 @@
 """
 
 import os
+import sys
 import argparse
 from netscan import scan_network
 from selfscan import scan_self
@@ -20,13 +21,18 @@ def main(args: argparse.Namespace, parser: argparse.ArgumentParser) -> None:
     if args.ip is None and not args.selfscan:
         parser.print_help()
     
-    if args.ip is not None:
-        results = scan_network(args)
-        netscan_report(results, args.protocol, args.traceroute, args.timeout)
-        
-    if args.selfscan:
-        results = scan_self()
-        selfscan_report(results)
+    try:
+        if args.ip is not None:
+            results = scan_network(args)
+            netscan_report(results, args)
+            
+        if args.selfscan:
+            results = scan_self()
+            selfscan_report(results)
+            
+    except KeyboardInterrupt:
+        print("\n\nExiting program...")
+        sys.exit(0)
 
 if __name__ == "__main__":
     #parse args
@@ -36,10 +42,14 @@ if __name__ == "__main__":
     		help='The type of scan to perform. Default "arp"')
     parser.add_argument('-s', '--selfscan', action='store_true',
     		help="Scans the user's /proc system")
-    parser.add_argument('-t', '--timeout',
+    parser.add_argument('-t', '--timeout', default=2, type=float,
     		help='The time in seconds to wait for a packet. Default 2 seconds')
+    parser.add_argument('-ps', '--portscan', action='store_true',
+            help='Perform a portscan')
     parser.add_argument('-tr', '--traceroute', choices=['icmp', 'tcp'],
 			help='Perform traceroute on discovered hosts. Options: icmp, tcp')
+    parser.add_argument('-trh', '--traceroutehops', default=30, type=int,
+            help='Max number of hops for traceroute')
                     
     #send args to main
     args = parser.parse_args()

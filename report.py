@@ -1,14 +1,14 @@
 """Display detailed scan results for discovered hosts
 """
 
+import argparse
 from port_scanner import scan_ports  # New module you'll create
 from traceroute import traceroute     # New module you'll create
 
-def netscan_report(ip_list: list[str],
-                   protocol: str,
-                   traceroute_type: str | None = None,
-                   timeout: int = 2) -> None:
+def netscan_report(ip_list: list[str], args: argparse.Namespace) -> None:
     """Display detailed information for each discovered IP"""
+    
+    do_traceroute = args.traceroute is not None
     
     for ip in ip_list:
         host_text = f"Host: {ip}"
@@ -19,21 +19,23 @@ def netscan_report(ip_list: list[str],
         print(f"└┬{'─' * (box_width - 3)}┘")
         print(f" │")
         
-        #do the port scan
-        prefix = ' ├─' if traceroute_type else ' └─'
-        print(f"{prefix}[Port Scan]")
-        port_results = scan_ports(ip, timeout)  #returns dict of open ports
-        prefix = ' │   ' if traceroute_type else '     '
-        for port, service in port_results.items():
-            print(f"{prefix}Port {port}/tcp: OPEN ({service})")
+        if args.portscan:
+        
+            #do the port scan
+            prefix = ' ├─' if do_traceroute else ' └─'
+            print(f"{prefix}[Port Scan]")
+            port_results = scan_ports(args.ip, args.timeout)  #returns dict of open ports
+            prefix = ' │   ' if do_traceroute else '     '
+            for port, service in port_results.items():
+                print(f"{prefix}Port {port}/tcp: OPEN ({service})")
         
         #do the traceroute if requested
-        if traceroute_type:
+        if do_traceroute:
             print(f" │")
-            print(f" └─[Traceroute - {traceroute_type.upper()}]")
-            hops = traceroute(ip, traceroute_type, timeout)  #returns list of hops
-            for i, hop in enumerate(hops, 1):
-                print(f"     {i:02}. {hop}")
+            print(f" └─[Traceroute - {args.traceroute.upper()}]")
+            hops = traceroute(ip, args)  #returns list of hops
+            #for i, hop in enumerate(hops, 1):
+            #   print(f"     {i:02}. {hop}")
                 
     print()
 
