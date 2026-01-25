@@ -22,13 +22,13 @@ def main(args: argparse.Namespace, parser: argparse.ArgumentParser) -> None:
         parser.print_help()
     
     try:
-        if args.ip is not None:
-            results = scan_network(args)
-            netscan_report(results, args)
-            
         if args.selfscan:
             results = scan_self()
             selfscan_report(results)
+    
+        if args.ip is not None:
+            results = scan_network(args)
+            netscan_report(results, args)
             
     except KeyboardInterrupt:
         print("\n\nExiting program...")
@@ -50,6 +50,8 @@ if __name__ == "__main__":
 			help='Perform traceroute on discovered hosts. Options: icmp, tcp')
     parser.add_argument('-trh', '--traceroutehops', default=30, type=int,
             help='Max number of hops for traceroute')
+    parser.add_argument('-v', '--inverted-match', default=None,
+            help='Takes in a file of IP addresses to NOT scan')
                     
     #send args to main
     args = parser.parse_args()
