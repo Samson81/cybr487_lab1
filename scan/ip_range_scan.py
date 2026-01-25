@@ -14,7 +14,7 @@ from threads.CustomThread import CustomThread, loading, NOT_DONE
 
 class Scan:
     def __init__(self,
-                 ip_range: str | list[str],
+                 ip_range: str | list[ipaddress.IPv4Address],
                  timeout : int | float = 2,
                  scan_type : str = "arp") -> None:
         """Initialization of the Scan class

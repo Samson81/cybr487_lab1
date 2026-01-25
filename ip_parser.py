@@ -54,3 +54,21 @@ def normalize_cidr(ip_input: str) -> str:
         return str(network)
     except ValueError:
         return None
+    
+
+def remove_ips(file: str, ips: list[ipaddress.IPv4Address]) -> list[ipaddress.IPv4Address]:
+    """Removes the IP addresses in the file given from the list of IP addresses.
+
+    Args:
+        file (str): The path to the file of exclusions
+        ips (list[ipaddress.IPv4Address]): The list containing IPv4 addresses
+    """
+    try:
+        with open(file, 'r') as inp:
+            lines = inp.readlines()
+
+        for i in range(len(lines)):
+            ips.remove(ipaddress.ip_address(lines[i].strip()))
+
+    except:
+        return ips

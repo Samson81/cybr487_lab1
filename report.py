@@ -2,13 +2,22 @@
 """
 
 import argparse
+from custobj import Address_Info
 from port_scanner import scan_ports  # New module you'll create
 from traceroute import traceroute     # New module you'll create
 
-def netscan_report(ip_list: list[str], args: argparse.Namespace) -> None:
-    """Display detailed information for each discovered IP"""
+def netscan_report(ip_list: dict[str, Address_Info.Address_Info], args: argparse.Namespace) -> None:
+    """Display detailed information for each discovered IP
+    
+    Args:
+        ip_list (dict[str, Address_Info.Address_Info]): The list of found IP addresses
+        args (argparse.Namespace): The arguments passed into the analyzer
+    """
     
     do_traceroute = args.traceroute is not None
+
+    if args.portscan:
+        ip_list = scan_ports(ip_list, args.timeout) # Fills in open and closed ports
     
     for ip in ip_list:
         host_text = f"Host: {ip}"
@@ -19,15 +28,15 @@ def netscan_report(ip_list: list[str], args: argparse.Namespace) -> None:
         print(f"└┬{'─' * (box_width - 3)}┘")
         print(f" │")
         
-        if args.portscan:
+        # if args.portscan:
         
-            #do the port scan
-            prefix = ' ├─' if do_traceroute else ' └─'
-            print(f"{prefix}[Port Scan]")
-            port_results = scan_ports(args.ip, args.timeout)  #returns dict of open ports
-            prefix = ' │   ' if do_traceroute else '     '
-            for port, service in port_results.items():
-                print(f"{prefix}Port {port}/tcp: OPEN ({service})")
+        #     #do the port scan
+        #     prefix = ' ├─' if do_traceroute else ' └─'
+        #     print(f"{prefix}[Port Scan]")
+        #     port_results = scan_ports(args.ip, args.timeout)  #returns dict of open ports
+        #     prefix = ' │   ' if do_traceroute else '     '
+        #     for port, service in port_results.items():
+        #         print(f"{prefix}Port {port}/tcp: OPEN ({service})")
         
         #do the traceroute if requested
         if do_traceroute:
@@ -77,7 +86,7 @@ def selfscan_report(listening_ports: list[dict]) -> None:
 
     print(f" │ ┌{'─' * content_width}──┐")
 
-    #print column headers and seperator
+    #print column headers and separator
     header = f"{'PORT':<8} {'PROTOCOL':<10} {'ADDRESS':<18} {'PID':<8} {'PROCESS'}"
     print_boxed_line(header, content_width, " │ │ ")
     print(f" └─┤{'-' * content_width}--│")
