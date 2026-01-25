@@ -24,17 +24,5 @@ def scan_network(args: argparse.Namespace) -> set[str]:
 
     scan_type = args.protocol if args.protocol else "arp"
 
-    try:
-        timeout = int(args.timeout)
-    except ValueError:
-        try:
-            timeout = float(args.timeout) 
-        except ValueError:
-            timeout = 2
-        except:
-            timeout = 2
-    except:
-        timeout = 2
-
-    scanner = Scan(normalized, timeout=timeout, scan_type=scan_type)
+    scanner = Scan(normalized, timeout=args.timeout, scan_type=scan_type)
     return scanner.scan()

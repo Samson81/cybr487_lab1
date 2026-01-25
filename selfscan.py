@@ -98,7 +98,7 @@ def scan_self() -> list[dict]:
     Scan for all listening ports on the system using /proc
     Returns: List of dictionaries with port information
     """
-    if not os.path.exists('/proc/net/tcp') and os.path.exists('/proc'):
+    if not os.path.exists('/proc'):
         raise RuntimeError("Self scan not available without a /proc filesystem.")
     
     listening_ports = []
