@@ -52,12 +52,12 @@ def icmp_traceroute(target_ip: str,
         else:
             hops.append(f"{hop_info['ip']} ({hop_info['avg_rtt']})")
             
-            #cjeck if we reached the destination
-            if hop_info['ip'] == target_ip:
-                reached_destination = True
-                break
-    
         print(f"     {ttl:02}. {hops[-1]}")
+            
+        #cjeck if we reached the destination
+        if hop_info['ip'] == target_ip:
+            reached_destination = True
+            break
     
     if not reached_destination and ttl == max_hops:
         hops.append(f"Max hops ({max_hops}) reached - destination may be further")
@@ -92,13 +92,13 @@ def tcp_traceroute(target_ip: str,
             hops.append(f"{hop_info['ip_display']} ({hop_info['avg_rtt']})")
         else:
             hops.append(f"{hop_info['ip']} ({hop_info['avg_rtt']})")
-            
-            #check if we reached the destination
-            if hop_info['ip'] == target_ip:
-                reached_destination = True
-                break
-    
+
         print(f"     {ttl:02}. {hops[-1]}")
+            
+        #check if we reached the destination
+        if hop_info['ip'] == target_ip:
+            reached_destination = True
+            break
     
     if not reached_destination and ttl == max_hops:
         hops.append(f"Max hops ({max_hops}) reached - destination may be further")
