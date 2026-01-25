@@ -16,7 +16,7 @@ def netscan_report(ip_list: dict[str, Address_Info.Address_Info], args: argparse
     
     do_traceroute = args.traceroute is not None
 
-    if args.portscan:
+    if args.portscan: # here is where portscan is run for now
         ip_list = scan_ports(ip_list, args.timeout) # Fills in open and closed ports
     
     for ip in ip_list:
