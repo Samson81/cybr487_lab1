@@ -10,11 +10,12 @@ import pkgutil
 import importlib
 import scan.plugins as scans
 import ipaddress
+from custobj import Address_Info
 from threads.CustomThread import CustomThread, loading, NOT_DONE
 
 class Scan:
     def __init__(self,
-                 ip_range: str | list[ipaddress.IPv4Address],
+                 ip_range: str | list[str],
                  timeout : int | float = 2,
                  scan_type : str = "arp") -> None:
         """Initialization of the Scan class
@@ -59,13 +60,13 @@ class Scan:
         return plugins
 
 
-    def scan(self) -> set[str]:
+    def scan(self) -> dict[str, Address_Info.Address_Info]:
         """Calls the chosen scan types scan function with the IP range
 
         Scans the given IP range
 
         Returns:
-            set[str]: The set of IP addresses that responded, sorted
+            dict[str, Address_Info.Address_Info]: The set of IP addresses that responded, sorted
         """
         scan_function = self._plugins.get(self._scan_type)
 
@@ -87,5 +88,9 @@ class Scan:
 
         # Sorts the IP addresses and removes duplicates
         temp_list = set(sorted(self._seen_ips, key=ipaddress.IPv4Address))
+        
+        ip_list = {}
+        for ip in temp_list:
+            ip_list[ip] = Address_Info.Address_Info(ip)
 
-        return temp_list
+        return ip_list
