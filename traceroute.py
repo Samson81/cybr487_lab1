@@ -4,26 +4,28 @@
 from scapy.all import IP, ICMP, TCP, sr1, conf
 import time
 import argparse
+from custobj import Address_Info
 
 #shut scapy up
 conf.verb = 0
 
-def traceroute(ip: str, args: argparse.Namespace) -> list[str]:
+def traceroute(target_info: Address_Info.Address_Info,
+               args: argparse.Namespace) -> None:
     """Perform traceroute to target IP using ICMP or TCP
     
     Args:
-        ip: Target IP address
-        trace_type: Type of traceroute ('icmp' or 'tcp')
-        timeout: Timeout in seconds for each probe
-        max_hops: Maximum number of hops to try
+        target_info: Address_Info object to populate with hop data
+        args (argparse.Namespace): The arguments passed into the analyzer
         
     Returns:
         list: List of hop information strings
     """
     if args.traceroute.lower() == 'icmp':
-        return icmp_traceroute(ip, args.timeout, args.traceroutehops)
+        hops = icmp_traceroute(target_info.ip(), args.timeout, args.traceroutehops)
     elif args.traceroute.lower() == 'tcp':
-        return tcp_traceroute(ip, args.timeout, args.traceroutehops)
+        hops = tcp_traceroute(target_info.ip(), args.timeout, args.traceroutehops)
+    
+    target_info.hops = hops
 
 def icmp_traceroute(target_ip: str,
                     timeout: int,

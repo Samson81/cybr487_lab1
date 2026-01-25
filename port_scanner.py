@@ -2,35 +2,20 @@
 """
 from scapy.all import *
 from custobj import Address_Info
+from utils import COMMON_PORTS
 import random
 
-def scan_ports(ip: dict[str, Address_Info.Address_Info], timeout: int | float = 0.5) -> dict[str, Address_Info.Address_Info]:
+def scan_ports(ip: dict[str, Address_Info.Address_Info],
+               timeout: int | float = 0.5) -> None:
     random.seed(0)
-    common_ports = {
-        20: "FTP",
-        21: "FTP",
-        22: "SSH",
-        23: "Telnet",
-        25: "SMTP",
-        53: "DNS",
-        80: "HTTP",
-        110: "POP3",
-        119: "NNTP",
-        123: "NTP",
-        135: "MSRPC",
-        143: "IMAP",
-        161: "SNMP",
-        194: "IRC",
-        443: "HTTPS",
-        2179: "VMRDP"
-    }
+
     packets = []
 
     ips = []
     for i in ip.keys():
         ips.append(i)
 
-    for port, protocol in common_ports.items():
+    for port, protocol in COMMON_PORTS.items():
         for _ in ips:
             ip_packet = IP()
             tcp_packet = TCP()
@@ -57,5 +42,3 @@ def scan_ports(ip: dict[str, Address_Info.Address_Info], timeout: int | float = 
 
         elif resp[TCP].flags == "RA":
             ip[ip_addr].cports.append(port)
-
-    return ip

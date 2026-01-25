@@ -3,24 +3,22 @@
 
 import argparse
 from custobj import Address_Info
-from port_scanner import scan_ports  # New module you'll create
-from traceroute import traceroute     # New module you'll create
+from traceroute import traceroute
+from utils import COMMON_PORTS
 
-def netscan_report(ip_list: dict[str, Address_Info.Address_Info], args: argparse.Namespace) -> None:
+def netscan_report(network_map: dict[str, Address_Info.Address_Info],
+                   args: argparse.Namespace) -> None:
     """Display detailed information for each discovered IP
     
     Args:
-        ip_list (dict[str, Address_Info.Address_Info]): The list of found IP addresses
+        network_map (dict[str, Address_Info.Address_Info]): The list of found IP addresses
         args (argparse.Namespace): The arguments passed into the analyzer
     """
     
     do_traceroute = args.traceroute is not None
 
-    if args.portscan: # here is where portscan is run for now
-        ip_list = scan_ports(ip_list, args.timeout) # Fills in open and closed ports
-    
-    for ip in ip_list:
-        host_text = f"Host: {ip}"
+    for target_ip, target_info in network_map.items():
+        host_text = f"Host: {target_ip}"
         box_width = len(host_text) + 4
     
         print(f"\n┌{'─' * (box_width - 2)}┐")
@@ -28,23 +26,22 @@ def netscan_report(ip_list: dict[str, Address_Info.Address_Info], args: argparse
         print(f"└┬{'─' * (box_width - 3)}┘")
         print(f" │")
         
-        # if args.portscan:
-        
-        #     #do the port scan
-        #     prefix = ' ├─' if do_traceroute else ' └─'
-        #     print(f"{prefix}[Port Scan]")
-        #     port_results = scan_ports(args.ip, args.timeout)  #returns dict of open ports
-        #     prefix = ' │   ' if do_traceroute else '     '
-        #     for port, service in port_results.items():
-        #         print(f"{prefix}Port {port}/tcp: OPEN ({service})")
+        if args.portscan:
+            #report on optional port scan
+            prefix = ' ├─' if do_traceroute else ' └─'
+            print(f"{prefix}[Port Scan]")
+            prefix = ' │   ' if do_traceroute else '     '
+            
+            if target_info.oports:
+                for port in target_info.oports:
+                    service = COMMON_PORTS.get(port, "Unknown") 
+                    print(f"{prefix}Port {port}/tcp: OPEN ({service})")
         
         #do the traceroute if requested
         if do_traceroute:
             print(f" │")
             print(f" └─[Traceroute - {args.traceroute.upper()}]")
-            hops = traceroute(ip, args)  #returns list of hops
-            #for i, hop in enumerate(hops, 1):
-            #   print(f"     {i:02}. {hop}")
+            traceroute(target_info, args)
                 
     print()
 
