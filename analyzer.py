@@ -8,6 +8,7 @@ import sys
 import argparse
 from netscan import scan_network
 from selfscan import scan_self
+from port_scanner import scan_ports
 from report import netscan_report, selfscan_report
 
 def main(args: argparse.Namespace, parser: argparse.ArgumentParser) -> None:
@@ -22,13 +23,34 @@ def main(args: argparse.Namespace, parser: argparse.ArgumentParser) -> None:
         parser.print_help()
     
     try:
+        #perform optional self scan
         if args.selfscan:
             results = scan_self()
             selfscan_report(results)
     
+        #perform primary network scan
         if args.ip is not None:
-            results = scan_network(args)
-            netscan_report(results, args)
+            network_map = scan_network(args)
+            
+            #perform optional port scan
+            if args.portscan:
+                scan_ports(network_map, args.timeout)
+                
+            #report findings
+            netscan_report(network_map, args)
+            
+            #perform optional network_map -> DOT visualizer here
+            #visualize_network(network_map)
+            
+            #quick visualization of network_map structure
+            if args.debug:
+                print("\n[Network Map Contents]")
+                for ip_str, addr_info in network_map.items():
+                    print(f"  IP: {ip_str}")
+                    print(f"    Object IP: {addr_info.ip()}")
+                    print(f"    Open Ports: {addr_info.oports}")
+                    print(f"    Closed Ports: {addr_info.cports}")
+                    print(f"    Hops: {addr_info.hops}")
             
     except KeyboardInterrupt:
         print("\n\nExiting program...")
@@ -52,6 +74,8 @@ if __name__ == "__main__":
             help='Max number of hops for traceroute')
     parser.add_argument('-v', '--inverted-match', default=None,
             help='Takes in a file of IP addresses to NOT scan')
+    parser.add_argument('-d', '--debug', action='store_true',
+    		help="Show extra debug info")
                     
     #send args to main
     args = parser.parse_args()
