@@ -74,17 +74,12 @@ class Scan:
             print(f"Undefined Scan Type {self._scan_type}\n Using ARP.")
             scan_function = self._plugins.get(self._scan_type)
 
-        t1 = CustomThread(scan_function, ip=self._ip_range, timeout=self._timeout)
-        t2 = CustomThread(loading, not_done=NOT_DONE) # Creates a loading spinner
+        throbber = CustomThread(loading, not_done=NOT_DONE) # Creates a loading spinner
 
-        t1.start()
-        t2.start()
-
-        t1.join()
+        throbber.start()
+        self._seen_ips = scan_function(ip=self._ip_range, timeout=self._timeout)
         NOT_DONE.set() # Set event for loading bar
-        t2.join()
-
-        self._seen_ips = t1.result
+        throbber.join()
 
         # Sorts the IP addresses and removes duplicates
         temp_list = set(sorted(self._seen_ips, key=ipaddress.IPv4Address))

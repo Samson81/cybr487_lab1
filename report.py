@@ -41,7 +41,7 @@ def netscan_report(network_map: dict[str, Address_Info.Address_Info],
             prefix = ' │   ' if do_traceroute else '     '
             
             if target_info.oports:
-                for port in target_info.oports:
+                for port in sorted(target_info.oports):
                     if Port_Parse.all:
                         service = Port_Parse.get_service(port) 
                     else:
@@ -57,14 +57,22 @@ def netscan_report(network_map: dict[str, Address_Info.Address_Info],
                 
     print()
 
-def print_boxed_line(text, width, start: str = "   │ "):
-    """Print text in a box with padding to match width"""
+def print_boxed_line(text: str, width: int, start: str = "   │ ") -> None:
+    """Print text in a box with padding to match width
+    
+    Args:
+        text (str): The text to surround
+        width (int): The max width for the data
+        start (str = "   | "): The start of the box
+    """
     padding = max(0, width - len(text))
     print(f"{start}{text}{' ' * padding} │")
 
 def selfscan_report(listening_ports: list[dict]) -> None:
-    """
-    Generate a formatted report of listening ports
+    """Generate a formatted report of listening ports
+
+    Args:
+        listening_ports (list[dict]): The ports that are currently being listened on
     """
     if not listening_ports:
         return "No listening ports found.\n"

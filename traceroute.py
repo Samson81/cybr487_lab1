@@ -16,9 +16,7 @@ def traceroute(target_info: Address_Info.Address_Info,
     Args:
         target_info: Address_Info object to populate with hop data
         args (argparse.Namespace): The arguments passed into the analyzer
-        
-    Returns:
-        list: List of hop information strings
+
     """
     if args.traceroute.lower() == 'icmp':
         hops = icmp_traceroute(target_info.ip(), args.timeout, args.traceroutehops)
@@ -29,19 +27,19 @@ def traceroute(target_info: Address_Info.Address_Info,
 
 def icmp_traceroute(target_ip: str,
                     timeout: int,
-                    max_hops: float) -> list[str]:
+                    max_hops: int) -> list[str]:
     """Perform ICMP-based traceroute
     
     Uses ICMP Echo Request packets with incrementing TTL values.
     Each hop is probed 3 times to handle packet loss.
     
     Args:
-        target_ip: Destination IP address
-        timeout: Timeout for each probe
-        max_hops: Maximum hops to try
+        target_ip (str): Destination IP address
+        timeout (int): Timeout for each probe
+        max_hops (int): Maximum hops to try
         
     Returns:
-        list: Formatted hop information
+        list[str]: Formatted hop information
     """
     hops = []
     reached_destination = False
@@ -76,13 +74,13 @@ def tcp_traceroute(target_ip: str,
     Each hop is probed 3 times to handle packet loss.
     
     Args:
-        target_ip: Destination IP address
-        timeout: Timeout for each probe
-        max_hops: Maximum hops to try
-        port: Target port (default 80)
+        target_ip (str): Destination IP address
+        timeout (int): Timeout for each probe
+        max_hops (int): Maximum hops to try
+        port (int): Target port (default 80)
         
     Returns:
-        list: Formatted hop information
+        list[str]: Formatted hop information
     """
     hops = []
     reached_destination = False
@@ -110,17 +108,17 @@ def tcp_traceroute(target_ip: str,
 def probe_hop_icmp(target_ip: str,
                    ttl: int,
                    timeout: int,
-                   attempts: int = 3) -> dict:
+                   attempts: int = 3) -> dict[str, str]:
     """Probe a single hop using ICMP, attempting 3 times
     
     Args:
-        target_ip: Destination IP
-        ttl: Time-to-live value for this hop
-        timeout: Timeout for probe
-        attempts: Number of attempts per hop (default 3)
+        target_ip (str): Destination IP
+        ttl (int): Time-to-live value for this hop
+        timeout (int): Timeout for probe
+        attempts (int): Number of attempts per hop (default 3)
         
     Returns:
-        dict: Contains 'ip', 'ip_display', 'avg_rtt', 'responses'
+        (dict[str, str]): Contains 'ip', 'ip_display', 'avg_rtt', 'responses'
     """
     responses = []
     rtt_times = []
@@ -173,18 +171,18 @@ def probe_hop_tcp(target_ip: str,
                   ttl: int,
                   timeout: int,
                   port: int,
-                  attempts: int = 3) -> dict:
+                  attempts: int = 3) -> dict[str, str]:
     """Probe a single hop using TCP SYN, attempting 3 times
     
     Args:
-        target_ip: Destination IP
-        ttl: Time-to-live value for this hop
-        timeout: Timeout for probe
-        port: Target TCP port
-        attempts: Number of attempts per hop (default 3)
+        target_ip (str): Destination IP
+        ttl (int): Time-to-live value for this hop
+        timeout (int): Timeout for probe
+        port (int): Target TCP port
+        attempts (int = 3): Number of attempts per hop (default 3)
         
     Returns:
-        dict: Contains 'ip', 'ip_display', 'avg_rtt', 'responses'
+        (dict[str, str]): Contains 'ip', 'ip_display', 'avg_rtt', 'responses'
     """
     responses = []
     rtt_times = []

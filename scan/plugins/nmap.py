@@ -1,9 +1,8 @@
 """Function that mimics the default nmap scan
 """
 
-from threads.CustomThread import CustomThread, loading, NOT_DONE
+from process.CustomMP import TaskRunner
 from scan.plugins import tcp, icmp, arp
-import time
 
 # The string to put into the program to call this
 SCAN_TYPE = "nmap"
@@ -29,21 +28,19 @@ def scan(ip: (str | list[str]),
     
     print("**Note**: This scan can take some time")
 
-    t1 = CustomThread(arp.scan, ip=ip, timeout=timeout) # arp
-    t2 = CustomThread(icmp.scan, ip=ip, timeout=timeout) # echo
-    t3 = CustomThread(icmp.scan, ip=ip, timeout=timeout, flags=13) # timestamp
-    t4 = CustomThread(tcp.scan, ip=ip, timeout=timeout, port=80, flags="A") # ack
-    t5 = CustomThread(tcp.scan, ip=ip, timeout=timeout, port=443, flags="S") # syn
+    proc = TaskRunner()
 
+    proc.dispatch(arp.scan, ip=ip, timeout=timeout) # ARP
+    proc.dispatch(icmp.scan, ip=ip, timeout=timeout) # Echo Request
+    proc.dispatch(icmp.scan, ip=ip, timeout=timeout, flags=13) # Timestamp
+    proc.dispatch(tcp.scan, ip=ip, timeout=timeout, port=80, flags="A") # TCP ACK
+    proc.dispatch(tcp.scan, ip=ip, timeout=timeout, port=443, flags="S") # TCP SYN
     # Start threads
-    for t in [t1, t2, t3, t4, t5]:
-        t.start()
     
-    # Join back threads
-    for t in [t1, t2, t3, t4, t5]:
-        t.join()
+    results = proc.gather_results()
 
-    # Joining the outputs
-    seen_ips = t1.result + t2.result + t3.result + t4.result + t5.result
-
-    return seen_ips
+    seen_ip = []
+    for result in results:
+        seen_ip += result
+    
+    return seen_ip

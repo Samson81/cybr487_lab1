@@ -4,5 +4,6 @@
 **/.idea
 **/.vscode
 
-# Prevent you from actually pushing docs
+# Prevent you from actually pushing docs and services
 docs/
+services/
