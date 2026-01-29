@@ -12,6 +12,7 @@ from port_scanner import scan_ports
 from report import netscan_report, selfscan_report
 from threads.CustomThread import NOT_DONE
 from parsing.port_parser import Port_Parse
+from visualizer import visualizer
 
 def main(args: argparse.Namespace, parser: argparse.ArgumentParser) -> None:
     """The main function for argparse.py
@@ -51,7 +52,7 @@ def main(args: argparse.Namespace, parser: argparse.ArgumentParser) -> None:
             netscan_report(network_map, args)
             
             #perform optional network_map -> DOT visualizer here
-            #visualize_network(network_map)
+            visualizer(network_map)
             
             #quick visualization of network_map structure
             if args.debug:
