@@ -34,7 +34,7 @@ def netscan_report(network_map: dict[str, Address_Info.Address_Info],
         print(f"└┬{'─' * (box_width - 3)}┘")
         print(f" │")
         
-        if args.portscan:
+        if args.portscan is not None:
             #report on optional port scan
             prefix = ' ├─' if do_traceroute else ' └─'
             print(f"{prefix}[Port Scan]")

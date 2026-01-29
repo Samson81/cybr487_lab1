@@ -23,7 +23,7 @@ def scan_ports(ip: dict[str, Address_Info.Address_Info],
     for i in ip.keys():
         ips.append(i)
 
-    if ports is None:
+    if ports == "":
         ports = COMMON_PORTS.keys()
 
     for port in ports: # Iterating over ports and IPs to create packets
