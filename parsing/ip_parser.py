@@ -62,6 +62,9 @@ def remove_ips(file: str, ips: list[ipaddress.IPv4Address]) -> list[ipaddress.IP
     Args:
         file (str): The path to the file of exclusions
         ips (list[ipaddress.IPv4Address]): The list containing IPv4 addresses
+
+    Returns:
+        (list[ipaddress.IPv4Address]): A list of the IP addresses with the chosen removed
     """
     try:
         with open(file, 'r') as inp:

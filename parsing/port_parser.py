@@ -16,10 +16,13 @@ class Port_Parse:
     def __init__(self) -> None:
         try:
             service_files = os.listdir('services')
+            if len(service_files) < 5: # Make sure all files are there
+                self._get_ports()
         except OSError:
             self._get_ports()
             service_files = os.listdir('services')
         
+        # Fill all dictionaries globally
         Port_Parse.all = self._read_ports()
         Port_Parse.thousand = self._read_ports(1000)
         Port_Parse.hundred = self._read_ports(100)
@@ -99,7 +102,7 @@ class Port_Parse:
             data = json.loads(inp.read())
         
         output_dict = {}
-        for key in data.keys():
+        for key in data.keys(): # Read in data into custom object
             output_dict[int(key)] = Port(data[key]['service'], data[key]['frequency'])
         
         return output_dict
