@@ -10,6 +10,8 @@ from netscan import scan_network
 from selfscan import scan_self
 from port_scanner import scan_ports
 from report import netscan_report, selfscan_report
+from threads.CustomThread import NOT_DONE
+from parsing.port_parser import Port_Parse
 
 def main(args: argparse.Namespace, parser: argparse.ArgumentParser) -> None:
     """The main function for argparse.py
@@ -23,6 +25,8 @@ def main(args: argparse.Namespace, parser: argparse.ArgumentParser) -> None:
         parser.print_help()
     
     try:
+        if "all" not in args.top_ports:
+            args.top_ports = int(args.top_ports)
         #perform optional self scan
         if args.selfscan:
             results = scan_self()
@@ -34,7 +38,9 @@ def main(args: argparse.Namespace, parser: argparse.ArgumentParser) -> None:
             
             #perform optional port scan
             if args.portscan:
-                scan_ports(network_map, args.timeout)
+                port_parser = Port_Parse()
+                ports = port_parser.port_parse(args.portscan, args.top_ports)
+                scan_ports(network_map, args.timeout, ports)
                 
             #report findings
             netscan_report(network_map, args)
@@ -54,6 +60,7 @@ def main(args: argparse.Namespace, parser: argparse.ArgumentParser) -> None:
             
     except KeyboardInterrupt:
         print("\n\nExiting program...")
+        NOT_DONE.set()
         sys.exit(0)
 
 if __name__ == "__main__":
@@ -66,7 +73,7 @@ if __name__ == "__main__":
     		help="Scans the user's /proc system")
     parser.add_argument('-t', '--timeout', default=2, type=float,
     		help='The time in seconds to wait for a packet. Default 2 seconds')
-    parser.add_argument('-ps', '--portscan', action='store_true',
+    parser.add_argument('-ps', '--portscan', default="", type=str,
             help='Perform a portscan')
     parser.add_argument('-tr', '--traceroute', choices=['icmp', 'tcp'],
 			help='Perform traceroute on discovered hosts. Options: icmp, tcp')
@@ -76,7 +83,9 @@ if __name__ == "__main__":
             help='Takes in a file of IP addresses to NOT scan')
     parser.add_argument('-d', '--debug', action='store_true',
     		help="Show extra debug info")
-                    
+    parser.add_argument("--top-ports", default="0", choices=["all", "0", "10", "25", "100", "1000"],
+            help="Scan the top x ports on every machine. Options: all, 10, 25, 100, 10000")
+    
     #send args to main
     args = parser.parse_args()
     main(args, parser)

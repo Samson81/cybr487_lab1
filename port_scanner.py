@@ -6,7 +6,8 @@ from utils import COMMON_PORTS
 import random
 
 def scan_ports(ip: dict[str, Address_Info.Address_Info],
-               timeout: int | float = 0.5) -> None:
+               timeout: int | float = 0.5,
+               ports: list[int] | None = None) -> None:
     random.seed(0)
 
     packets = []
@@ -15,7 +16,10 @@ def scan_ports(ip: dict[str, Address_Info.Address_Info],
     for i in ip.keys():
         ips.append(i)
 
-    for port, protocol in COMMON_PORTS.items():
+    if ports is None:
+        ports = COMMON_PORTS.keys()
+
+    for port in ports:
         for _ in ips:
             ip_packet = IP()
             tcp_packet = TCP()
