@@ -18,8 +18,15 @@ def netscan_report(network_map: dict[str, Address_Info.Address_Info],
     
     do_traceroute = args.traceroute is not None
 
-    for target_ip, target_info in network_map.items():
-        host_text = f"Host: {target_ip}"
+
+    #sort IPs numerically by converting each octet to an integer
+    sorted_ips = sorted(
+        network_map.items(),
+        key=lambda x: [int(part) for part in x[0].split('.')]
+    )
+
+    for idx, (target_ip, target_info) in enumerate(sorted_ips, 1):
+        host_text = f"{idx:02d} │ Host: {target_ip}"
         box_width = len(host_text) + 4
     
         print(f"\n┌{'─' * (box_width - 2)}┐")
@@ -27,7 +34,7 @@ def netscan_report(network_map: dict[str, Address_Info.Address_Info],
         print(f"└┬{'─' * (box_width - 3)}┘")
         print(f" │")
         
-        if args.portscan:
+        if args.portscan is not None:
             #report on optional port scan
             prefix = ' ├─' if do_traceroute else ' └─'
             print(f"{prefix}[Port Scan]")

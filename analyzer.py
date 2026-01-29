@@ -27,6 +27,7 @@ def main(args: argparse.Namespace, parser: argparse.ArgumentParser) -> None:
     try:
         if "all" not in args.top_ports:
             args.top_ports = int(args.top_ports)
+            
         #perform optional self scan
         if args.selfscan:
             results = scan_self()
@@ -37,9 +38,13 @@ def main(args: argparse.Namespace, parser: argparse.ArgumentParser) -> None:
             network_map = scan_network(args)
             
             #perform optional port scan
-            if args.portscan:
-                port_parser = Port_Parse()
-                ports = port_parser.port_parse(args.portscan, args.top_ports)
+            if args.portscan is not None:
+                if args.portscan == "":
+                    ports = ""
+                else:
+                    port_parser = Port_Parse()
+                    ports = port_parser.port_parse(args.portscan, args.top_ports)
+                    
                 scan_ports(network_map, args.timeout, ports)
                 
             #report findings
@@ -73,8 +78,9 @@ if __name__ == "__main__":
     		help="Scans the user's /proc system")
     parser.add_argument('-t', '--timeout', default=2, type=float,
     		help='The time in seconds to wait for a packet. Default 2 seconds')
-    parser.add_argument('-ps', '--portscan', default="", type=str,
-            help='Perform a portscan')
+    parser.add_argument('-ps', '--portscan', nargs='?', const="",
+        default=None, type=str,
+        help='Perform a portscan. Specify ports or leave blank for common ports.')
     parser.add_argument('-tr', '--traceroute', choices=['icmp', 'tcp'],
 			help='Perform traceroute on discovered hosts. Options: icmp, tcp')
     parser.add_argument('-trh', '--traceroutehops', default=30, type=int,
