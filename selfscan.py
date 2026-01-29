@@ -8,9 +8,13 @@ import struct
 from typing import Optional, Tuple
 
 def get_sockets_in_proc(protocol: str) -> list[dict]:
-    """
-    Parse /proc/net/tcp or /proc/net/udp file
-    Returns list of socket info dictionaries
+    """Parse /proc/net/tcp or /proc/net/udp file
+    
+    Args:
+        protocol (str): tcp or udp protocol, which one to search
+
+    Returns:
+        (list[dict]): list of socket info dictionaries
     """
     filepath = f"/proc/net/{protocol}"
     sockets = []
@@ -54,9 +58,12 @@ def get_sockets_in_proc(protocol: str) -> list[dict]:
     return sockets
 
 def get_process_info(inode: str) -> Tuple[Optional[str], Optional[str]]:
-    """
-    Find which process owns a socket by matching inode in /proc/[pid]/fd/
-    Returns: (pid, process_name) or (None, None)
+    """Find which process owns a socket by matching inode in /proc/[pid]/fd/
+
+    Args:
+        inode (str): The inode for the process
+    Returns: 
+        (Tuple[Optional[str], Optional[str]]): (pid, process_name) or (None, None)
     """
     for pid in os.listdir('/proc'):
         if not pid.isdigit():
@@ -82,10 +89,15 @@ def get_process_info(inode: str) -> Tuple[Optional[str], Optional[str]]:
     
     return None, None
 
-def is_listening_socket(socket_info: dict) -> bool:
-    """
-    Determine if socket is in listening state
+def is_listening_socket(socket_info: dict[str, str]) -> bool:
+    """Determine if socket is in listening state
     TCP state 0A = listening (10 in decimal)
+
+    Args:
+        socket_info (dict[str, str]): The information about the socket
+
+    Returns:
+        bool: Whether the socket is listening or not
     """
     if socket_info['protocol'] == 'tcp':
         #state 0A = 10 = listen socket
@@ -94,9 +106,10 @@ def is_listening_socket(socket_info: dict) -> bool:
         return True
 
 def scan_self() -> list[dict]:
-    """
-    Scan for all listening ports on the system using /proc
-    Returns: List of dictionaries with port information
+    """Scan for all listening ports on the system using /proc
+
+    Returns: 
+        list[dict]: List of dictionaries with port information
     """
     if not os.path.exists('/proc'):
         raise RuntimeError("Self scan not available without a /proc filesystem.")

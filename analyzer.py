@@ -73,7 +73,7 @@ if __name__ == "__main__":
     		help="Scans the user's /proc system")
     parser.add_argument('-t', '--timeout', default=2, type=float,
     		help='The time in seconds to wait for a packet. Default 2 seconds')
-    parser.add_argument('-ps', '--portscan', default="", type=str,
+    parser.add_argument('-ps', '--portscan', default=None, type=str,
             help='Perform a portscan')
     parser.add_argument('-tr', '--traceroute', choices=['icmp', 'tcp'],
 			help='Perform traceroute on discovered hosts. Options: icmp, tcp')
