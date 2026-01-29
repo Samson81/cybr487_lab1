@@ -5,6 +5,7 @@ import argparse
 from custobj import Address_Info
 from traceroute import traceroute
 from utils import COMMON_PORTS
+from parsing.port_parser import Port_Parse
 
 def netscan_report(network_map: dict[str, Address_Info.Address_Info],
                    args: argparse.Namespace) -> None:
@@ -34,7 +35,11 @@ def netscan_report(network_map: dict[str, Address_Info.Address_Info],
             
             if target_info.oports:
                 for port in target_info.oports:
-                    service = COMMON_PORTS.get(port, "Unknown") 
+                    if Port_Parse.all:
+                        service = Port_Parse.get_service(port) 
+                    else:
+                        service = COMMON_PORTS.get(port, "Unkown") # If the services have not been filled out in Port_Parse for some reason
+                    
                     print(f"{prefix}Port {port}/tcp: OPEN ({service})")
         
         #do the traceroute if requested

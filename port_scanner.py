@@ -6,7 +6,15 @@ from utils import COMMON_PORTS
 import random
 
 def scan_ports(ip: dict[str, Address_Info.Address_Info],
-               timeout: int | float = 0.5) -> None:
+               timeout: int | float = 0.5,
+               ports: list[int] | None = None) -> None:
+    """Scans all ports in the ports list or in the CUSTOM_PORTS variable
+
+    Args:
+        ip (dict[str, Address_Info.Address_Info]): The list of IPs to scan
+        timeout (int | float = 0.5): The timeout for each packet in seconds
+        ports (list[int] | None = None): The ports to scan if the list is custom.
+    """
     random.seed(0)
 
     packets = []
@@ -15,7 +23,10 @@ def scan_ports(ip: dict[str, Address_Info.Address_Info],
     for i in ip.keys():
         ips.append(i)
 
-    for port, protocol in COMMON_PORTS.items():
+    if ports is None:
+        ports = COMMON_PORTS.keys()
+
+    for port in ports: # Iterating over ports and IPs to create packets
         for _ in ips:
             ip_packet = IP()
             tcp_packet = TCP()
@@ -37,8 +48,8 @@ def scan_ports(ip: dict[str, Address_Info.Address_Info],
         port = resp[TCP].sport
         ip_addr = resp[IP].src
 
-        if resp[TCP].flags == "SA":
+        if resp[TCP].flags == "SA": # If there is a SYN/ACK, that means the port is open
             ip[ip_addr].oports.append(port)
 
-        elif resp[TCP].flags == "RA":
+        elif resp[TCP].flags == "RA": # If there is a RST/ACK, that means the port is closed
             ip[ip_addr].cports.append(port)
