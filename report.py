@@ -26,7 +26,7 @@ def netscan_report(network_map: dict[str, Address_Info.Address_Info],
     )
 
     for idx, (target_ip, target_info) in enumerate(sorted_ips, 1):
-        host_text = f"Host: #{idx}: {target_ip}"
+        host_text = f"{idx:02d} │ Host: {target_ip}"
         box_width = len(host_text) + 4
     
         print(f"\n┌{'─' * (box_width - 2)}┐")
