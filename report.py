@@ -34,7 +34,7 @@ def netscan_report(network_map: dict[str, Address_Info.Address_Info],
             prefix = ' │   ' if do_traceroute else '     '
             
             if target_info.oports:
-                for port in target_info.oports:
+                for port in sorted(target_info.oports):
                     if Port_Parse.all:
                         service = Port_Parse.get_service(port) 
                     else:

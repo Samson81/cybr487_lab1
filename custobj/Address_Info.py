@@ -29,6 +29,9 @@ class Address_Info:
         self.oports = [] # Open scanned ports
         self.cports = [] # Open closed ports
 
+    def __str__(self):
+        return f"{self.ip()}: {self.hops} {self.oports} {self.cports}"
+
     def ip(self) -> str:
         """Returns the IP address that was passed in before.
         
