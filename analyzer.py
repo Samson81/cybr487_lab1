@@ -90,6 +90,8 @@ if __name__ == "__main__":
     parser.add_argument('-ps', '--portscan', nargs='?', const="",
         default=None, type=str,
         help='Perform a portscan. Specify ports or leave blank for common ports.')
+    parser.add_argument('-c', '--cve', action='store_true',
+            help='Check found services for known vulnerabilities.')
     parser.add_argument('-tr', '--traceroute', choices=['icmp', 'tcp'],
 			help='Perform traceroute on discovered hosts. Options: icmp, tcp')
     parser.add_argument('-trh', '--traceroutehops', default=30, type=int,

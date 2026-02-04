@@ -2,10 +2,12 @@
 """
 
 import argparse
+import textwrap
 from custobj import Address_Info
 from traceroute import traceroute
 from utils import COMMON_PORTS
 from parsing.port_parser import Port_Parse
+from cve_search import search_exploitdb
 
 def netscan_report(network_map: dict[str, Address_Info.Address_Info],
                    args: argparse.Namespace) -> None:
@@ -37,21 +39,40 @@ def netscan_report(network_map: dict[str, Address_Info.Address_Info],
         if args.portscan is not None:
             #report on optional port scan
             prefix = ' ├─' if do_traceroute else ' └─'
-            print(f"{prefix}[Port Scan]")
-            prefix = ' │   ' if do_traceroute else '     '
+            print(f" │ ┌─────────┐")
+            print(f"{prefix}┤Port Scan│")
+            prefix = ' │ ' if do_traceroute else '   '
+            print(f"{prefix}└┬────────┘")
             
             if target_info.oports:
-                for port in sorted(target_info.oports):
+                ports = sorted(target_info.oports)
+                for i, port in enumerate(ports):
                     if Port_Parse.all:
                         service = Port_Parse.get_service(port) 
                     else:
-                        service = COMMON_PORTS.get(port, "Unkown") # If the services have not been filled out in Port_Parse for some reason
+                        # If the services have not been filled
+                        # out in Port_Parse for some reason
+                        service = COMMON_PORTS.get(port, "Unkown")
                     
                     if args.service_scan:
                         if port in target_info.services.keys():
                             service = target_info.services[port]
                     
-                    print(f"{prefix}Port {port}/tcp: OPEN ({service})")
+                    prefix2 = ' └─' if i == len(ports) - 1 else ' ├─'
+                    print(f"{prefix}{prefix2}[Port {port}/tcp: OPEN] ({service})")
+                    
+                    if args.cve:
+                        prefix2 = '    ' if i == len(ports) - 1 else ' │  '
+                        indent = f"{prefix}{prefix2}"
+                        cve_info = search_exploitdb(service)
+                        for cve in cve_info:
+                            print(f"{indent}• ID:\t{cve['id']}")
+                            print(f"{indent}  Info:\t{cve['type']} {cve['platform']} attack")
+                            text = f"  Description: {cve['description']}"
+                            wrapped = textwrap.fill(text, width=80,
+                                initial_indent=indent,
+                                subsequent_indent=f"{indent}  ")
+                            print(f"{wrapped}")
         
         #do the traceroute if requested
         if do_traceroute:
