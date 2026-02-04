@@ -4,7 +4,7 @@
 from scapy.all import IP, ICMP, TCP, sr1, conf
 import time
 import argparse
-from custobj import Address_Info
+from custobj import Address_Info, hop
 
 #shut scapy up
 conf.verb = 0
@@ -19,83 +19,54 @@ def traceroute(target_info: Address_Info.Address_Info,
 
     """
     if args.traceroute.lower() == 'icmp':
-        hops = icmp_traceroute(target_info.ip(), args.timeout, args.traceroutehops)
+        hops = _traceroute(target_info.ip(), args.timeout, args.traceroutehops, True)
     elif args.traceroute.lower() == 'tcp':
-        hops = tcp_traceroute(target_info.ip(), args.timeout, args.traceroutehops)
+        hops = _traceroute(target_info.ip(), args.timeout, args.traceroutehops, False)
     
-    target_info.hops = hops
+    for hop in hops:
+        target_info.add_hop(hop[0], hop[1])
 
-def icmp_traceroute(target_ip: str,
+def _traceroute(target_ip: str,
                     timeout: int,
-                    max_hops: int) -> list[str]:
-    """Perform ICMP-based traceroute
+                    max_hops: int,
+                    icmp: bool) -> list[str]:
+    """Perform Either ICMP or TCP traceroute
     
-    Uses ICMP Echo Request packets with incrementing TTL values.
+    Uses ICMP Echo Request packets or TCP SYN packets with incrementing TTL values.
     Each hop is probed 3 times to handle packet loss.
     
     Args:
         target_ip (str): Destination IP address
         timeout (int): Timeout for each probe
         max_hops (int): Maximum hops to try
+        icmp (bool): Whether the traceroute is ICMP or TCP
         
     Returns:
         list[str]: Formatted hop information
     """
     hops = []
     reached_destination = False
+    if icmp:
+        probe = probe_hop_icmp
+    else:
+        probe = probe_hop_tcp
     
     for ttl in range(1, max_hops + 1):
-        hop_info = probe_hop_icmp(target_ip, ttl, timeout)
+        hop_info = probe(target_ip, ttl, timeout)
+            
         
         if hop_info['ip'] is None:
-            hops.append(f"{hop_info['ip_display']} ({hop_info['avg_rtt']})")
+            hops.append((hop_info['ip_display'], hop_info['avg_rtt']))
         else:
-            hops.append(f"{hop_info['ip']} ({hop_info['avg_rtt']})")
+            hops.append((hop_info['ip'], hop_info['avg_rtt']))
             
-        print(f"     {ttl:02}. {hops[-1]}")
+        print(f"     {ttl:02}. {hops[-1][0]} ", end="")
+        if hops[-1][1] == -1:
+            print("(Request Timed Out)")
+        else:
+            print(f"({hops[-1][1]:.2f} ms)")
             
         #cjeck if we reached the destination
-        if hop_info['ip'] == target_ip:
-            reached_destination = True
-            break
-    
-    if not reached_destination and ttl == max_hops:
-        hops.append(f"Max hops ({max_hops}) reached - destination may be further")
-    
-    return hops
-
-def tcp_traceroute(target_ip: str,
-                   timeout: int,
-                   max_hops: float,
-                   port: int = 80) -> list[str]:
-    """Perform TCP-based traceroute
-    
-    Uses TCP SYN packets with incrementing TTL values.
-    Each hop is probed 3 times to handle packet loss.
-    
-    Args:
-        target_ip (str): Destination IP address
-        timeout (int): Timeout for each probe
-        max_hops (int): Maximum hops to try
-        port (int): Target port (default 80)
-        
-    Returns:
-        list[str]: Formatted hop information
-    """
-    hops = []
-    reached_destination = False
-    
-    for ttl in range(1, max_hops + 1):
-        hop_info = probe_hop_tcp(target_ip, ttl, timeout, port)
-        
-        if hop_info['ip'] is None:
-            hops.append(f"{hop_info['ip_display']} ({hop_info['avg_rtt']})")
-        else:
-            hops.append(f"{hop_info['ip']} ({hop_info['avg_rtt']})")
-
-        print(f"     {ttl:02}. {hops[-1]}")
-            
-        #check if we reached the destination
         if hop_info['ip'] == target_ip:
             reached_destination = True
             break
@@ -108,6 +79,7 @@ def tcp_traceroute(target_ip: str,
 def probe_hop_icmp(target_ip: str,
                    ttl: int,
                    timeout: int,
+                   port: int = 80,
                    attempts: int = 3) -> dict[str, str]:
     """Probe a single hop using ICMP, attempting 3 times
     
@@ -115,6 +87,7 @@ def probe_hop_icmp(target_ip: str,
         target_ip (str): Destination IP
         ttl (int): Time-to-live value for this hop
         timeout (int): Timeout for probe
+        port (int): Target TCP port
         attempts (int): Number of attempts per hop (default 3)
         
     Returns:
@@ -155,7 +128,7 @@ def probe_hop_icmp(target_ip: str,
         return {
             'ip': None,
             'ip_display': '* * *',
-            'avg_rtt': 'Request timed out',
+            'avg_rtt': -1,
             'responses': responses
         }
     else:
@@ -163,14 +136,14 @@ def probe_hop_icmp(target_ip: str,
         return {
             'ip': responding_ip,
             'ip_display': responding_ip,
-            'avg_rtt': f"{avg_rtt:.2f} ms",
+            'avg_rtt': avg_rtt,
             'responses': responses
         }
 
 def probe_hop_tcp(target_ip: str,
                   ttl: int,
                   timeout: int,
-                  port: int,
+                  port: int = 80,
                   attempts: int = 3) -> dict[str, str]:
     """Probe a single hop using TCP SYN, attempting 3 times
     

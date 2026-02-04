@@ -2,31 +2,40 @@
 
 import pydot
 from custobj.Address_Info import Address_Info
+from custobj.tree.tracert_tree import Tree
+from custobj.tree.node import Node
+
 
 def visualizer(network_map: dict[str, Address_Info]):
-    if len(network_map) > 20:
-        rank = "LR"
     
-    else: 
-        rank = "TB"
-
-    graph = pydot.Dot("traceroute", graph_type ="graph", bgcolor="white", 
-                    splines = "line", rankdir= rank)
     
-    node = pydot.Node("root", label="root", shape="circle", fillcolor="lightgreen")
-    graph.add_node(node)
+    tree = Tree(network_map)
+    
+    queue = []
+    queue.append(tree.root)
+    root_node = pydot.Node(f"{tree.root.ip}{tree.root.depth}", label=tree.root.ip, shape="circle", style="filled", fillcolor="lightblue")
 
-    for i, info in enumerate(network_map.items()):
-        ip = info[0]
-        obj = info[1]
-        label = f"{ip}\nPorts {obj.oports}"
+    graph = pydot.Dot(graph_type ="graph", bgcolor="white", layout="twopi")
+    graph.set_overlap("false")
+    graph.set_splines("true")
+    graph.set_ranksep("2")
+    graph.set_nodesep("1")
 
-        for _ in obj.hops:
-            node = pydot.Node(f"info{i}", label=label)
+    
+    graph.add_node(root_node)
+    
+    while len(queue) > 0:
+        tree_node = queue.pop(0)
+        for hop in tree_node.hops.keys():
+            tree_hop = tree_node.hops[hop]
+            pnode = pydot.Node(f"{tree_hop.ip}{tree_hop.depth}", label=tree_hop.ip, shape="circle", style="filled", fillcolor="lightblue", rank=str(tree_hop.depth))
+            graph.add_node(pnode)
+            if tree_hop.rtt == -1 or isinstance(tree_hop.rtt, str):
+                rtt = ""
+            else:
+                rtt = f"{float(tree_hop.rtt):.2f} ms"
+            
+            graph.add_edge(pydot.Edge(f"{tree_node.ip}{tree_node.depth}", f"{tree_hop.ip}{tree_hop.depth}", penwidth='2.0', label=rtt, labeldistance="2.5", labelangle="25",))
+            queue.append(tree_hop)
 
-        if i == 0:
-            graph.add_edge(pydot.Edge("root:s", f"info{i}", penwidth='2.0'))
-        else:
-            graph.add_edge(pydot.Edge(f"info{i-1}", f"info{i}", penwidth='2.0'))
-
-    graph.write_png('output.png')
+    graph.write_pdf('visualization.pdf')
