@@ -8,7 +8,8 @@ import sys
 import argparse
 from netscan import scan_network
 from selfscan import scan_self
-from port_scanner import scan_ports
+from port.port_scanner import scan_ports
+from port.service_scan import service_scan
 from report import netscan_report, selfscan_report
 from threads.CustomThread import NOT_DONE
 from parsing.port_parser import Port_Parse
@@ -26,6 +27,9 @@ def main(args: argparse.Namespace, parser: argparse.ArgumentParser) -> None:
         parser.print_help()
     
     try:
+        if args.service_scan: # Makes sure that the portscan runs if they chose a service scan
+            args.portscan = ""
+
         if "all" not in args.top_ports:
             args.top_ports = int(args.top_ports)
             
@@ -40,19 +44,22 @@ def main(args: argparse.Namespace, parser: argparse.ArgumentParser) -> None:
             
             #perform optional port scan
             if args.portscan is not None:
-                if args.portscan == "":
+                if args.portscan == "" and not args.top_ports:
                     ports = ""
                 else:
                     port_parser = Port_Parse()
                     ports = port_parser.port_parse(args.portscan, args.top_ports)
-                    
+            
                 scan_ports(network_map, args.timeout, ports)
+            
+            if args.service_scan:
+                service_scan(network_map, args.service_scan_timeout)
                 
             #report findings
             netscan_report(network_map, args)
             
             #perform optional network_map -> DOT visualizer here
-            visualizer(network_map)
+            # visualizer(network_map)
             
             #quick visualization of network_map structure
             if args.debug:
@@ -92,6 +99,10 @@ if __name__ == "__main__":
     		help="Show extra debug info")
     parser.add_argument("--top-ports", default="0", choices=["all", "0", "10", "25", "100", "1000"],
             help="Scan the top x ports on every machine. Options: all, 10, 25, 100, 10000")
+    parser.add_argument("-sV", '--service-scan', action="store_true",
+                        help="Attempts to Identify the service running on each port")
+    parser.add_argument('-sVt', '--service-scan-timeout', default=5, type=float,
+    		help='The time in seconds to wait for a packet. Default 5 seconds')
     
     #send args to main
     args = parser.parse_args()

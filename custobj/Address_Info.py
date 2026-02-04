@@ -25,12 +25,13 @@ class Address_Info:
         else:
             self._ip = ipaddr 
 
-        self.hops = [] # Hops from this IP
+        self.hops = {} # Hops from this IP {hop_ip: rtt}
         self.oports = [] # Open scanned ports
         self.cports = [] # Open closed ports
+        self.services = {} # The services running on each port {port: service} Use as alternative to oports
 
     def __str__(self):
-        return f"{self.ip()}: {self.hops} {self.oports} {self.cports}"
+        return f"{self.ip()}:\nTraceroute Hops: {self.hops}\nOpen Ports: {self.oports}\nClosed Ports:p {self.cports}"
 
     def ip(self) -> str:
         """Returns the IP address that was passed in before.

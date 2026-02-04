@@ -47,6 +47,10 @@ def netscan_report(network_map: dict[str, Address_Info.Address_Info],
                     else:
                         service = COMMON_PORTS.get(port, "Unkown") # If the services have not been filled out in Port_Parse for some reason
                     
+                    if args.service_scan:
+                        if port in target_info.services.keys():
+                            service = target_info.services[port]
+                    
                     print(f"{prefix}Port {port}/tcp: OPEN ({service})")
         
         #do the traceroute if requested
