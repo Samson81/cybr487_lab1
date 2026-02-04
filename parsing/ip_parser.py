@@ -71,7 +71,11 @@ def remove_ips(file: str, ips: list[ipaddress.IPv4Address]) -> list[ipaddress.IP
             lines = inp.readlines()
 
         for i in range(len(lines)):
-            ips.remove(ipaddress.ip_address(lines[i].strip()))
+            cidr = normalize_cidr(lines[i].strip())
+            ip_addresses = list(ipaddress.ip_network(cidr).hosts())
+            for host in ip_addresses:
+                ips.remove(host)
+        return ips
 
     except:
         return ips

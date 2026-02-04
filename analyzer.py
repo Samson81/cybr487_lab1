@@ -27,8 +27,9 @@ def main(args: argparse.Namespace, parser: argparse.ArgumentParser) -> None:
         parser.print_help()
     
     try:
-        if args.service_scan: # Makes sure that the portscan runs if they chose a service scan
-            args.portscan = ""
+        if args.service_scan: # Makes sure that the portscan runs if they chose a service scan      
+            if args.portscan is None:
+                args.portscan = ""
 
         if "all" not in args.top_ports:
             args.top_ports = int(args.top_ports)
