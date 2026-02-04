@@ -7,6 +7,8 @@ import os
 LINK="https://raw.githubusercontent.com/nmap/nmap/refs/heads/master/nmap-services"
 
 class Port_Parse:
+    """The object for parsing the common services file given by NMAP
+    """
     all = {}
     thousand = {}
     hundred = {}
@@ -14,6 +16,8 @@ class Port_Parse:
     ten = {}
 
     def __init__(self) -> None:
+        """Initializes the object
+        """
         try:
             service_files = os.listdir('services')
             if len(service_files) < 5: # Make sure all files are there
