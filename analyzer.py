@@ -59,7 +59,7 @@ def main(args: argparse.Namespace, parser: argparse.ArgumentParser) -> None:
             netscan_report(network_map, args)
             
             #perform optional network_map -> DOT visualizer here
-            # visualizer(network_map)
+            visualizer(network_map)
             
             #quick visualization of network_map structure
             if args.debug:

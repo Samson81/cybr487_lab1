@@ -7,6 +7,8 @@ Tracks:
 - The closed ports
 """
 
+from custobj.hop import Hop
+
 class Address_Info:
     """A Class for tracking information about an IP address
 
@@ -25,13 +27,13 @@ class Address_Info:
         else:
             self._ip = ipaddr 
 
-        self.hops = {} # Hops from this IP {hop_ip: rtt}
+        self._hops = [] # List of hop objects
         self.oports = [] # Open scanned ports
         self.cports = [] # Open closed ports
         self.services = {} # The services running on each port {port: service} Use as alternative to oports
 
     def __str__(self):
-        return f"{self.ip()}:\nTraceroute Hops: {self.hops}\nOpen Ports: {self.oports}\nClosed Ports:p {self.cports}"
+        return f"{self.ip()}:\nTraceroute Hops: {self._hops}\nOpen Ports: {self.oports}\nClosed Ports:p {self.cports}"
 
     def ip(self) -> str:
         """Returns the IP address that was passed in before.
@@ -44,7 +46,24 @@ class Address_Info:
         """
         return self._ip
     
-    def scanned_port(self, port: int, open: bool):
+    def add_hop(self, hop: str, rtt: float) -> None:
+        """Adds a hop with it's round trip time to the list
+
+        Args:
+            hop (str): The IP address of the hop
+            rtt (float): The Round Trip time for the packet
+        """
+        self._hops.append(Hop(hop, rtt))
+    
+    def hops(self) -> list[Hop]:
+        """Returns the list of hops and round trip times
+
+        Returns:
+            (list[Hop]): A list of Hop objects
+        """
+        return self._hops
+    
+    def scanned_port(self, port: int, open: bool) -> None:
         """Appends to a list whether the scanned port was open or closed.
 
         Args:
