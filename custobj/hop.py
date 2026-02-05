@@ -13,3 +13,11 @@ class Hop:
         """
         self.hop = hop
         self.rtt = rtt
+    
+    def __str__(self) -> str:
+        """String function for Hop
+        
+        Returns:
+            (str): String containing the hop and rtt of this Hop
+        """
+        return f"{self.hop} ({self.rtt})"

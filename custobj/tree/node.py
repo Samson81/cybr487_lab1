@@ -49,5 +49,8 @@ class Node:
     
     def add_path(self, hops: list[Hop]) -> None:
         """Public method to add a list of hops to the tree
+
+        Args:
+            hops (list[Hop]): A list of Hop object representing the traceroute
         """
         self._parse_info(hops, 1)

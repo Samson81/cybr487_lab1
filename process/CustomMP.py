@@ -5,7 +5,7 @@ from multiprocessing import Process, Queue
 from typing import Any
 
 
-# Stole from from https://sqlpey.com/python/python-multiprocessing-return-values/
+# Stole from https://sqlpey.com/python/python-multiprocessing-return-values/
 class TaskRunner:
     """The class for multiprocessing with return values
     """
@@ -15,20 +15,37 @@ class TaskRunner:
     
     @staticmethod
     def _executor_wrapper(func, queue: Queue, args: tuple, kwargs: dict[str, Any]) -> None:
-        """Wraps the target function to execute and queue the result."""
+        """Wraps the target function to execute and queue the result.
+        
+        Args:
+            func: The function to call
+            queue (Queue): The queue to put the result info into
+            args (tuple): The arguments to pass to the function
+            kwargs (dict[str, Any]): The keywords arguments to pass to the function
+        """
         result = func(*args, **kwargs)
         queue.put(result)
 
     def dispatch(self, func, *args: tuple, **kwargs: dict[str, Any]) -> None:
-        """Starts a new process for the given function."""
+        """Starts a new process for the given function.
+
+        Args:
+            func: The function to call
+            args (tuple): The arguments to pass to the function
+            kwargs (dict[str, Any]): The keyword arguments to pass to the function
+        """
         # Prepare arguments for the wrapper
         args_for_wrapper = [func, self.result_queue, args, kwargs]
         p = Process(target=self._executor_wrapper, args=args_for_wrapper)
         self.processes.append(p)
         p.start()
 
-    def gather_results(self):
-        """Blocks until all expected results are read from the queue."""
+    def gather_results(self) -> list[str]:
+        """Blocks until all expected results are read from the queue.
+        
+        Returns:
+            (list[str]): The list of gathered results
+        """
         collected_results = []
         for p in self.processes:
             # Blocks until a result is available from any running process

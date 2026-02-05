@@ -83,7 +83,9 @@ def _traceroute(target_ip: str,
             break
     
     if not reached_destination and ttl == max_hops:
-        hops.append(f"Max hops ({max_hops}) reached - destination may be further")
+        last_hop = hops.pop(-1)
+        hops.append((last_hop[0] + f"\n{target_ip}", last_hop[1]))# Adds the IP address to indicate that it reached max
+        print(f"    │ {RED}Max hops ({max_hops}) reached - destination may be further{RESET}")
     
     return hops
 
@@ -212,6 +214,6 @@ def probe_hop_tcp(target_ip: str,
         return {
             'ip': responding_ip,
             'ip_display': responding_ip,
-            'avg_rtt': f"{avg_rtt:.2f} ms",
+            'avg_rtt': avg_rtt,
             'responses': responses
         }

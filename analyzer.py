@@ -70,8 +70,10 @@ def main(args: argparse.Namespace, parser: argparse.ArgumentParser) -> None:
             #report findings
             netscan_report(network_map, args)
             
-            #perform optional network_map -> DOT visualizer here
-            visualizer(network_map)
+            if args.traceroute: 
+                # Only visualize if a traceroute was performed
+                # Otherwise you get a single 127.0.0.1 node in the graph
+                visualizer(network_map)
             
             #quick visualization of network_map structure
             if args.debug:
@@ -82,6 +84,12 @@ def main(args: argparse.Namespace, parser: argparse.ArgumentParser) -> None:
                     print(f"    Open Ports: {addr_info.oports}")
                     print(f"    Closed Ports: {addr_info.cports}")
                     print(f"    Hops: {addr_info.hops}")
+
+                import pickle # pickling the state after the run to look at later
+                from datetime import datetime
+                date = datetime.now().strftime("%Y-%m-%d-%H-%M-%S")
+                with open(f"{date}debug.pickle", "wb") as out:
+                    pickle.dump(network_map, out, protocol=pickle.HIGHEST_PROTOCOL)  
             
     except KeyboardInterrupt:
         print("\n\nExiting program...")
@@ -108,7 +116,7 @@ if __name__ == "__main__":
     parser.add_argument('-v', '--inverted-match', default=None,
             help='Takes in a file of IP addresses to NOT scan')
     parser.add_argument('-d', '--debug', action='store_true',
-    		help="Show extra debug info")
+    		help="Show extra debug info, and creates a debug pickle")
     parser.add_argument("--top-ports", default="0", choices=["all", "0", "10", "25", "100", "1000"],
             help="Scan the top x ports on every machine. Options: all, 10, 25, 100, 10000")
     parser.add_argument("-sV", '--service-scan', action="store_true",
