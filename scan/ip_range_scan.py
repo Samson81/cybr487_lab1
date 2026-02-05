@@ -32,7 +32,7 @@ class Scan:
 
         self._plugins = self._load_plugins()
 
-    def _load_plugins(self) -> dict:
+    def _load_plugins(self) -> dict[str, callable]:
         """Loads the plugins located in scan/plugins
 
         Plugins that come by default:
@@ -42,7 +42,7 @@ class Scan:
         - tcp
 
         Returns:
-            dict: A dictionary of all the loaded plugins.
+            dict[str, callable]: A dictionary of all the loaded plugins.
         """
         plugins = {}
 

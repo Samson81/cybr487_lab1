@@ -41,7 +41,29 @@ def netscan_report(network_map: dict[str, Address_Info.Address_Info],
         print(f"\n╭{'─' * (box_width - 2)}╮")
         print(f"│ {host_text} │")
         print(f"╰┬{'─' * (box_width - 3)}╯")
-        print(f" │")
+        
+        #report on optional os detection
+        if args.os:
+            print(f" │")
+            prefix = ' ├─' if do_traceroute or args.portscan is not None else ' ╰─'
+            print(f" │ ╭──────────────────╮")
+            print(f"{prefix}┤ {BOLD}Operating System{RESET} │")
+            prefix = ' │ ' if do_traceroute or args.portscan is not None else '   '
+            print(f"{prefix}╰┬─────────────────╯")
+            
+            os, conf = target_info.get_os_info()
+            
+            #set color
+            if conf < 50:
+                color = RED
+            elif conf < 80:
+                color = YELLOW
+            else:
+                color = GREEN
+            
+            if os is None: os = "Unknown"
+            print(f"{prefix} ├─[System: {os}]")
+            print(f"{prefix} ╰─[Confidence: {color}{conf}%{RESET}]")
         
         #report on optional port scan
         if args.portscan is not None:
@@ -55,6 +77,7 @@ def netscan_report(network_map: dict[str, Address_Info.Address_Info],
             ps_name += ' Scan'
             box_width = len(ps_name)
             
+            print(f" │")
             prefix = ' ├─' if do_traceroute else ' ╰─'
             print(f" │ ╭─{'─' * (box_width)}─╮")
             print(f"{prefix}┤ {BOLD}{ps_name}{RESET} │")

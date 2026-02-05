@@ -16,7 +16,7 @@ class Port_Parse:
     ten = {}
 
     def __init__(self) -> None:
-        """Initializes the object
+        """Initializes the Port_Parse object
         """
         try:
             service_files = os.listdir('services')

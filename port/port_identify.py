@@ -17,7 +17,7 @@ def identify(data: bytes) -> str | None:
         data (bytes): The data returned from the socket connection
     
     Returns:
-        (str): The identifying information of the service, or None if no regex exists for the service
+        (str | None): The identifying information of the service, or None if no regex exists for the service
     """
     match data:
         case _ if (ssh := re.match(rb"^SSH-(?P<sshver>[\d.]+)-(?P<service>.+)_(?P<version>[^\s]+\d)\s?(?P<comment>.*)?\r\n", data)): # SSH check
@@ -28,26 +28,26 @@ def identify(data: bytes) -> str | None:
                 comment = f"({ssh.group("comment").decode()}) "
             else:
                 comment = ""
-            return f"{service} {version} {comment}(SSH v{sshver})"
+            return f"{service} {version} {comment}(SSH v{sshver}) (Confidence: 99%)"
 
 
         case _ if (ssh := re.match(rb".*(?P<service>(SSH|ssh)).*\r\n", data)): # Base SSH banner check, can be spoofed
             service = ssh.group.decode()
-            return f"{service}"
+            return f"{service} (Confidence: Low)"
 
         case _ if (ftp := re.match(rb"^220[- ](?:\((?P<service>(vsFTPd))\s(?P<version>.+)\))\r\n", data)): # Check for vsFTPd
             service = ftp.group("service")
             version = ftp.group("version")
-            return f"{service.decode()} {version.decode()}"
+            return f"{service.decode()} {version.decode()} (Confidence: 99%)"
 
         case _ if (ftp := re.match(rb"220[- ](?P<service>FileZilla) Server (?P<version>.+)\r\n220[- ].*https://filezilla-project.org/\r\n", data)): # Check for FileZilla
             service = ftp.group("service")
             version = ftp.group("version")
-            return f"{service.decode()} {version.decode()}"
+            return f"{service.decode()} {version.decode()} (Confidence: 99%)"
 
         case _ if (ftp := re.match(rb"220[- ].*(?P<service>(ftp|FTP)).*\r\n", data)): # Base FTP banner check, can be spoofed
             service = ftp.group("service")
-            return f"{service.decode()}"
+            return f"{service.decode()} (Confidence: Low)"
 
         case _ if (http := re.match(rb"^HTTP/\d+\.\d+ \d{3}[\s\S]*?Server:\s(?P<service>.+?)/(?P<version>\d+(?:\.\d+)+)(?:\s\(?(?P<os>.+?)\)?\r\n)?", data)): # HTTP server
             service = http.group("service").decode()
@@ -56,14 +56,14 @@ def identify(data: bytes) -> str | None:
                 os = "(" + http.group("os").decode() + ")"
             else:
                 os = ""
-            return f"{service} {version} {os}"
+            return f"{service} {version} {os} (Confidence: 90%)"
         
         case _ if (telnet := re.match(rb"\xff\xfd\x18\xff\xfd \xff\xfd\#\xff\xfd'\xff\xfd\$", data)): # Telnet
-            return f"inux telnetd"
+            return "telnetd (Linux) (Confidence: 99%)"
 
         case _ if (mysql := re.match(rb".\x00\x00\x00\xff.{2}Host.*is not allowed to connect to this (?P<service>.+) server", data)): # MySQL database
             service = mysql.group("service").decode()
-            return f"{service}"
+            return f"{service} (Confidence: 90%)"
 
         case _ if (smtp := re.match(rb"220[- ].*?(?P<hostname>.+\..+)?\s(?P<service>.*(SMTP|smtp)\s.*)\r\n", data)): # SMTP Server
             service = smtp.group("service").decode()
@@ -71,6 +71,6 @@ def identify(data: bytes) -> str | None:
                 hostname = "\tHostname: " + smtp.group("hostname").decode()
             else:
                 hostname = ""
-            return f"{service}{hostname}"
+            return f"{service}{hostname} (Confidence: 90%)"
         case _:
             return

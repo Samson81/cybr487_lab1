@@ -6,13 +6,11 @@ from custobj import Address_Info
 
 
 def detect_os_by_ttl(ip_dict: dict[str, Address_Info.Address_Info]) -> None:
-    """
-    Perform Operating System Detection through time-to-live (ttl) values, 
+    """Perform Operating System Detection through time-to-live (ttl) values, 
         then set the Operating System name and our amount of confidence of it
     
      Args: 
-        ip_dict: The dictionary of IPs to parse through along with their respective hops
-
+        ip_dict (dict[str, Address_Info.Address_Info]): The dictionary of IPs to parse through along with their respective hops
     """
     
     
@@ -38,13 +36,10 @@ def detect_os_by_ttl(ip_dict: dict[str, Address_Info.Address_Info]) -> None:
     
 
 def detect_os_by_window(ip_dict: dict[str, Address_Info.Address_Info]) -> None:
-    """
-     Perform Operating System Detection through TCP window size,
-        then set the Operating System name and our amount of confidence of it
+    """Perform Operating System Detection through TCP window size
     
-     Args: 
-        ip_dict: The dictionary of IPs to parse through along with their respective hops
-
+    Args: 
+        ip_dict (dict[str, Address_Info.Address_Info]): The dictionary of IPs to parse through along with their respective hops
     """
    
     for ip_addr in ip_dict.keys():
@@ -73,6 +68,11 @@ def detect_os_by_window(ip_dict: dict[str, Address_Info.Address_Info]) -> None:
        
 
 def detect_os_by_ttl_df(ip_dict: dict[str, Address_Info.Address_Info]) -> None:
+    """Performs OS detection through TTL and the Do Not Fragment flag
+
+    Args: 
+        ip_dict (dict[str, Address_Info.Address_Info]): The dictionary of IPs to parse through along with their respective hops
+    """
 
     for ip_addr in ip_dict.keys():
         packet = IP(dst = ip_addr)/TCP(dport = 80, flags = "S")
@@ -104,13 +104,10 @@ def detect_os_by_ttl_df(ip_dict: dict[str, Address_Info.Address_Info]) -> None:
 
 
 def detect_os_tcp_options(ip_dict: dict[str, Address_Info.Address_Info]) -> None:
-    """
-     Perform Operating System Detection through finding the IPs TCP fingerprint
-        then set the Operating System name and our amount of confidence of it
+    """Perform Operating System Detection through finding the IPs TCP fingerprint
     
-     Args: 
-        ip_dict: The dictionary of IPs to parse through along with their respective hops
-        
+    Args: 
+        ip_dict (dict[str, Address_Info.Address_Info]): The dictionary of IPs to parse through along with their respective hops
     """
     TCP_OPTION_FINGERPRINTS = {
     # Linux variants
@@ -156,7 +153,7 @@ def detect_os_tcp_options(ip_dict: dict[str, Address_Info.Address_Info]) -> None
 
     for ip_addr in ip_dict.keys():
         signature =""
-        packet = IP(dst = ip_addr/TCP)(dport = 80, flags = "S", options = probe_options)
+        packet = IP(dst = ip_addr)/TCP(dport = 80, flags = "S", options = probe_options)
         response = sr1(packet, timeout=2, verbose=0)
 
         if response and response.haslayer(TCP):
@@ -177,15 +174,14 @@ def detect_os_tcp_options(ip_dict: dict[str, Address_Info.Address_Info]) -> None
 
 
 def build_signature(options: list[tuple]) -> str: 
-    
-    """ Helper function for the detect_os_tcp_options function to help build a signature to 
-        help detect what operating system we have on the given ip
-    
-    Args: options: list([tuple])
-        a list of the options used in the TCP packet in which was sent back to us
+    """Helper function for the detect_os_tcp_options function to help build a signature to 
+        help detect what operating system we have on the given ip.
+
+    Args: 
+        options (list[tuple]): a list of the options used in the TCP packet in which was sent back to us
     
     Returns: 
-        str: A string of the constructed signature to compare agaist a list of common signatures
+        (str): A string of the constructed signature to compare agaist a list of common signatures
     """
     signature = ""
     options = [
@@ -223,17 +219,15 @@ def build_signature(options: list[tuple]) -> str:
 
 
 def partial_match(signature: str) -> tuple[str, int]:
-    """
-    Helper method for the detect_os_tcp_options function by making an educated guess
+    """Helper method for the detect_os_tcp_options function by making an educated guess
         on what operating system is being used by the given IP address we have not found
         a match from our constructed signature agains the list of common signatures
 
     Args:
-        signature: str: The string that was constructed in the build_signature helper method 
-    
+        signature (str): The string that was constructed in the build_signature helper method 
+
     Returns: 
-        tuple[str, int] :A tuple of the operating system and confidence level to be sent back to
-        the detect_os_tcp_options function.    
+        (tuple[str, int]): A tuple of the operating system and confidence level to be sent back to the detect_os_tcp_options function.    
     """
     
     if signature.startswith("M1460NW8"):

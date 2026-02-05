@@ -12,11 +12,11 @@ class CustomThread(threading.Thread):
     """A custom wrapper for threading.Thread that allows for
      obtaining the return value of the called function
     """
-    def __init__(self, target: callable, **kwargs: dict) -> None:
+    def __init__(self, target, **kwargs: dict) -> None:
         """The init function for CustomThread
 
         Args:
-            target (function): The function to run
+            target: The function to run
             kwargs (dict): The keyword arguments to pass into the function
         """
         super().__init__()

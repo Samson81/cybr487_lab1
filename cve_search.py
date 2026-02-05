@@ -21,7 +21,7 @@ def parse_service_string(service_string):
     service_name = parts[0].lower() if len(parts) > 1 else None
     
     #look for version in remaining chunks (number with at least one period)
-    version = None
+    version = ""
     for part in parts[1:]:
         #check if it looks like a version (has digits and at least one period)
         if '.' in part and any(c.isdigit() for c in part):
@@ -31,14 +31,21 @@ def parse_service_string(service_string):
     
     return service_name, version
 
-def search_exploitdb(service_string):
-    """Search local exploit database"""
+def search_exploitdb(service_string: str) -> list[dict[str, str]]:
+    """Search local exploit database
+    
+    Args:
+        service_string (str): The string to get the service and version from
+
+    Returns:
+        (list[dict[str, str]]): A list containing dictionaries representing CVE information
+    """
     if not os.path.exists('exploits.csv'):
         download_exploitdb()
     
     service_name, version = parse_service_string(service_string)
     
-    if not service_name:
+    if not service_name or not version: # Don't read database if no version or service was detected
         return []
     
     exploits = []

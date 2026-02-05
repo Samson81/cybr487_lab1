@@ -14,6 +14,10 @@ from report import netscan_report, selfscan_report
 from threads.CustomThread import NOT_DONE
 from parsing.port_parser import Port_Parse
 from visualizer import visualizer
+from os_detection import (detect_os_by_ttl,
+                         detect_os_by_window,
+                         detect_os_by_ttl_df,
+                         detect_os_tcp_options)
 
 def main(args: argparse.Namespace, parser: argparse.ArgumentParser) -> None:
     """The main function for argparse.py
@@ -56,11 +60,20 @@ def main(args: argparse.Namespace, parser: argparse.ArgumentParser) -> None:
             if args.service_scan:
                 service_scan(network_map, args.service_scan_timeout)
                 
+            #perform optional os detection
+            if args.os:
+                detect_os_by_ttl(network_map)
+                detect_os_by_window(network_map)
+                detect_os_by_ttl_df(network_map)
+                detect_os_tcp_options(network_map)
+                
             #report findings
             netscan_report(network_map, args)
             
-            #perform optional network_map -> DOT visualizer here
-            visualizer(network_map)
+            if args.traceroute: 
+                # Only visualize if a traceroute was performed
+                # Otherwise you get a single 127.0.0.1 node in the graph
+                visualizer(network_map)
             
             #quick visualization of network_map structure
             if args.debug:
@@ -71,6 +84,12 @@ def main(args: argparse.Namespace, parser: argparse.ArgumentParser) -> None:
                     print(f"    Open Ports: {addr_info.oports}")
                     print(f"    Closed Ports: {addr_info.cports}")
                     print(f"    Hops: {addr_info.hops}")
+
+                import pickle # pickling the state after the run to look at later
+                from datetime import datetime
+                date = datetime.now().strftime("%Y-%m-%d-%H-%M-%S")
+                with open(f"{date}debug.pickle", "wb") as out:
+                    pickle.dump(network_map, out, protocol=pickle.HIGHEST_PROTOCOL)  
             
     except KeyboardInterrupt:
         print("\n\nExiting program...")
@@ -97,7 +116,7 @@ if __name__ == "__main__":
     parser.add_argument('-v', '--inverted-match', default=None,
             help='Takes in a file of IP addresses to NOT scan')
     parser.add_argument('-d', '--debug', action='store_true',
-    		help="Show extra debug info")
+    		help="Show extra debug info, and creates a debug pickle")
     parser.add_argument("--top-ports", default="0", choices=["all", "0", "10", "25", "100", "1000"],
             help="Scan the top x ports on every machine. Options: all, 10, 25, 100, 10000")
     parser.add_argument("-sV", '--service-scan', action="store_true",
@@ -106,6 +125,8 @@ if __name__ == "__main__":
     		help='The time in seconds to wait for a packet. Default 5 seconds')
     parser.add_argument('-c', '--cve', action='store_true',
             help='Check found services for known vulnerabilities.')
+    parser.add_argument('-o', '--os', action='store_true',
+            help='Try to determine the OS of found hosts.')
     
     #send args to main
     args = parser.parse_args()
