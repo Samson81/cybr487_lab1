@@ -36,7 +36,7 @@ def netscan_report(network_map: dict[str, Address_Info.Address_Info],
     for idx, (target_ip, target_info) in enumerate(sorted_ips, 1):
         host_text = f"{idx:02d} │ Host: {target_ip}"
         box_width = len(host_text) + 4
-        host_text = f"{idx:02d} │ {BOLD}Host: {target_ip}{RESET}"
+        host_text = f"{BOLD}{idx:02d} │ Host: {target_ip}{RESET}"
     
         print(f"\n╭{'─' * (box_width - 2)}╮")
         print(f"│ {host_text} │")
@@ -57,7 +57,7 @@ def netscan_report(network_map: dict[str, Address_Info.Address_Info],
             
             prefix = ' ├─' if do_traceroute else ' ╰─'
             print(f" │ ╭─{'─' * (box_width)}─╮")
-            print(f"{prefix}┤ {ps_name} │")
+            print(f"{prefix}┤ {BOLD}{ps_name}{RESET} │")
             prefix = ' │ ' if do_traceroute else '   '
             print(f"{prefix}╰┬─{'─' * (box_width - 1)}─╯")
             
@@ -104,7 +104,7 @@ def netscan_report(network_map: dict[str, Address_Info.Address_Info],
             
             print(f" │")            
             print(f" │ ╭─{'─' * (box_width)}─╮")
-            print(f" ╰─┤ {tr_name} │")
+            print(f" ╰─┤ {BOLD}{tr_name}{RESET} │")
             print(f"   ╰─┬{'─' * (box_width)}╯")
             print(f"    ╭┴─╮")           
              
