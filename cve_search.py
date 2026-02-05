@@ -18,7 +18,7 @@ def parse_service_string(service_string):
     parts = service_string.split()
     
     #first chunk is the service name
-    service_name = parts[0].lower() if parts else None
+    service_name = parts[0].lower() if len(parts) > 1 else None
     
     #look for version in remaining chunks (number with at least one period)
     version = None

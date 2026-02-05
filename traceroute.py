@@ -9,6 +9,10 @@ from custobj import Address_Info, hop
 #shut scapy up
 conf.verb = 0
 
+RED = '\033[91m'
+YELLOW = '\033[93m'
+RESET = '\033[0m'
+
 def traceroute(target_info: Address_Info.Address_Info,
                args: argparse.Namespace) -> None:
     """Perform traceroute to target IP using ICMP or TCP
@@ -54,17 +58,24 @@ def _traceroute(target_ip: str,
     for ttl in range(1, max_hops + 1):
         hop_info = probe(target_ip, ttl, timeout)
             
-        
         if hop_info['ip'] is None:
             hops.append((hop_info['ip_display'], hop_info['avg_rtt']))
         else:
             hops.append((hop_info['ip'], hop_info['avg_rtt']))
-            
-        print(f"     {ttl:02}. {hops[-1][0]} ", end="")
+           
+        #set color
         if hops[-1][1] == -1:
-            print("(Request Timed Out)")
+            color = RED
+        elif hops[-1][1] > 100:
+            color = YELLOW
         else:
-            print(f"({hops[-1][1]:.2f} ms)")
+            color = ''
+            
+        print(f"    │ {ttl:02}. {color}{hops[-1][0]} ", end="")
+        if hops[-1][1] == -1:
+            print(f"(Request Timed Out){RESET}")
+        else:
+            print(f"({hops[-1][1]:.2f} ms){RESET}")
             
         #cjeck if we reached the destination
         if hop_info['ip'] == target_ip:
