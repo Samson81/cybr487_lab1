@@ -14,6 +14,10 @@ from report import netscan_report, selfscan_report
 from threads.CustomThread import NOT_DONE
 from parsing.port_parser import Port_Parse
 from visualizer import visualizer
+from os_detection import (detect_os_by_ttl,
+                         detect_os_by_window,
+                         detect_os_by_ttl_df,
+                         detect_os_tcp_options)
 
 def main(args: argparse.Namespace, parser: argparse.ArgumentParser) -> None:
     """The main function for argparse.py
@@ -55,6 +59,13 @@ def main(args: argparse.Namespace, parser: argparse.ArgumentParser) -> None:
             
             if args.service_scan:
                 service_scan(network_map, args.service_scan_timeout)
+                
+            #perform optional os detection
+            if args.os:
+                detect_os_by_ttl(network_map)
+                detect_os_by_window(network_map)
+                detect_os_by_ttl_df(network_map)
+                detect_os_tcp_options(network_map)
                 
             #report findings
             netscan_report(network_map, args)
@@ -106,6 +117,8 @@ if __name__ == "__main__":
     		help='The time in seconds to wait for a packet. Default 5 seconds')
     parser.add_argument('-c', '--cve', action='store_true',
             help='Check found services for known vulnerabilities.')
+    parser.add_argument('-o', '--os', action='store_true',
+            help='Try to determine the OS of found hosts.')
     
     #send args to main
     args = parser.parse_args()

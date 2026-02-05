@@ -156,7 +156,7 @@ def detect_os_tcp_options(ip_dict: dict[str, Address_Info.Address_Info]) -> None
 
     for ip_addr in ip_dict.keys():
         signature =""
-        packet = IP(dst = ip_addr/TCP)(dport = 80, flags = "S", options = probe_options)
+        packet = IP(dst = ip_addr)/TCP(dport = 80, flags = "S", options = probe_options)
         response = sr1(packet, timeout=2, verbose=0)
 
         if response and response.haslayer(TCP):

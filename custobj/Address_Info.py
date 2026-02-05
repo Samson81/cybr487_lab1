@@ -31,6 +31,25 @@ class Address_Info:
         self.oports = [] # Open scanned ports
         self.cports = [] # Open closed ports
         self.services = {} # The services running on each port {port: service} Use as alternative to oports
+        self.os_name = None          # Add these
+        self.os_confidence = 0       # Add these
+
+    def set_os_info(self, os_name: str, confidence: int) -> None:
+        """Update OS detection info if confidence is higher
+        Args:
+            os_name (str): Detected OS name
+            confidence (int): Confidence level (0-100)
+        """
+        if confidence > self.os_confidence:
+            self.os_name = os_name
+            self.os_confidence = confidence
+
+    def get_os_info(self) -> tuple[str, int]:
+        """Returns the detected OS and confidence
+        Returns:
+            tuple[str, int]: (os_name, confidence)
+        """
+        return (self.os_name, self.os_confidence)
 
     def __str__(self):
         return f"{self.ip()}:\nTraceroute Hops: {self._hops}\nOpen Ports: {self.oports}\nClosed Ports:p {self.cports}"
