@@ -43,26 +43,27 @@ def netscan_report(network_map: dict[str, Address_Info.Address_Info],
         print(f"╰┬{'─' * (box_width - 3)}╯")
         
         #report on optional os detection
-        print(f" │")
-        prefix = ' ├─' if do_traceroute or args.portscan is not None else ' ╰─'
-        print(f" │ ╭──────────────────╮")
-        print(f"{prefix}┤ {BOLD}Operating System{RESET} │")
-        prefix = ' │ ' if do_traceroute or args.portscan is not None else '   '
-        print(f"{prefix}╰┬─────────────────╯")
-        
-        os, conf = target_info.get_os_info()
-        
-        #set color
-        if conf < 50:
-            color = RED
-        elif conf < 80:
-            color = YELLOW
-        else:
-            color = GREEN
-        
-        if os is None: os = "Unknown"
-        print(f"{prefix} ├─[System: {os}]")
-        print(f"{prefix} ╰─[Confidence: {color}{conf}%{RESET}]")
+        if args.os:
+            print(f" │")
+            prefix = ' ├─' if do_traceroute or args.portscan is not None else ' ╰─'
+            print(f" │ ╭──────────────────╮")
+            print(f"{prefix}┤ {BOLD}Operating System{RESET} │")
+            prefix = ' │ ' if do_traceroute or args.portscan is not None else '   '
+            print(f"{prefix}╰┬─────────────────╯")
+            
+            os, conf = target_info.get_os_info()
+            
+            #set color
+            if conf < 50:
+                color = RED
+            elif conf < 80:
+                color = YELLOW
+            else:
+                color = GREEN
+            
+            if os is None: os = "Unknown"
+            print(f"{prefix} ├─[System: {os}]")
+            print(f"{prefix} ╰─[Confidence: {color}{conf}%{RESET}]")
         
         #report on optional port scan
         if args.portscan is not None:
