@@ -2,10 +2,18 @@
 """
 
 import argparse
+import textwrap
 from custobj import Address_Info
 from traceroute import traceroute
 from utils import COMMON_PORTS
 from parsing.port_parser import Port_Parse
+from cve_search import search_exploitdb
+
+BOLD = '\033[1m'
+YELLOW = '\033[93m'
+RED = '\033[91m'
+GREEN = '\033[92m'
+RESET = '\033[0m'
 
 def netscan_report(network_map: dict[str, Address_Info.Address_Info],
                    args: argparse.Namespace) -> None:
@@ -28,36 +36,81 @@ def netscan_report(network_map: dict[str, Address_Info.Address_Info],
     for idx, (target_ip, target_info) in enumerate(sorted_ips, 1):
         host_text = f"{idx:02d} │ Host: {target_ip}"
         box_width = len(host_text) + 4
+        host_text = f"{BOLD}{idx:02d} │ Host: {target_ip}{RESET}"
     
-        print(f"\n┌{'─' * (box_width - 2)}┐")
+        print(f"\n╭{'─' * (box_width - 2)}╮")
         print(f"│ {host_text} │")
-        print(f"└┬{'─' * (box_width - 3)}┘")
+        print(f"╰┬{'─' * (box_width - 3)}╯")
         print(f" │")
         
+        #report on optional port scan
         if args.portscan is not None:
-            #report on optional port scan
-            prefix = ' ├─' if do_traceroute else ' └─'
-            print(f"{prefix}[Port Scan]")
-            prefix = ' │   ' if do_traceroute else '     '
+            
+            #draw scan name
+            ps_name = 'Port'
+            if args.service_scan:
+                ps_name += r'/Service'
+            if args.cve:
+                ps_name += r'/CVE'
+            ps_name += ' Scan'
+            box_width = len(ps_name)
+            
+            prefix = ' ├─' if do_traceroute else ' ╰─'
+            print(f" │ ╭─{'─' * (box_width)}─╮")
+            print(f"{prefix}┤ {BOLD}{ps_name}{RESET} │")
+            prefix = ' │ ' if do_traceroute else '   '
+            print(f"{prefix}╰┬─{'─' * (box_width - 1)}─╯")
             
             if target_info.oports:
-                for port in sorted(target_info.oports):
+                ports = sorted(target_info.oports)
+                for i, port in enumerate(ports):
                     if Port_Parse.all:
                         service = Port_Parse.get_service(port) 
                     else:
-                        service = COMMON_PORTS.get(port, "Unkown") # If the services have not been filled out in Port_Parse for some reason
+                        # If the services have not been filled
+                        # out in Port_Parse for some reason
+                        service = COMMON_PORTS.get(port, "Unkown")
                     
                     if args.service_scan:
                         if port in target_info.services.keys():
                             service = target_info.services[port]
                     
-                    print(f"{prefix}Port {port}/tcp: OPEN ({service})")
+                    prefix2 = ' ╰─' if i == len(ports) - 1 else ' ├─'
+                    print(f"{prefix}{prefix2}{BOLD}{GREEN}[Port {port}/tcp: OPEN]{RESET} ({service})")
+                    
+                    if args.cve and service and args.service_scan:
+                        prefix2 = '    ' if i == len(ports) - 1 else ' │  '
+                        indent = f"{prefix}{prefix2}"
+                        
+                        cve_info = search_exploitdb(service)
+                        
+                        for cve in cve_info:
+                            print(f"{indent}‣ {RED}CVE #{cve['id']}{RESET} - "
+                                  f"{cve['platform']} {cve['type']} vulnerability")
+                                  
+                            text = f"    {cve['description']}"
+                            wrapped = textwrap.fill(text, width=80,
+                                initial_indent=indent,
+                                subsequent_indent=f"{indent}    ")
+                            print(f"{wrapped}")
+                            
+                        if i != len(ports) - 1 and cve_info:
+                            print(indent)
         
         #do the traceroute if requested
         if do_traceroute:
-            print(f" │")
-            print(f" └─[Traceroute - {args.traceroute.upper()}]")
+            tr_name = f"Traceroute - {args.traceroute.upper()}"
+            box_width = len(tr_name)
+            
+            print(f" │")            
+            print(f" │ ╭─{'─' * (box_width)}─╮")
+            print(f" ╰─┤ {BOLD}{tr_name}{RESET} │")
+            print(f"   ╰─┬{'─' * (box_width)}╯")
+            print(f"    ╭┴─╮")           
+             
             traceroute(target_info, args)
+            
+            print(f"    ╰──╯")
                 
     print()
 

@@ -39,17 +39,19 @@ def scan_ports(ip: dict[str, Address_Info.Address_Info],
 
             packets.append(ip_packet/tcp_packet)
     
-    ans, unans = sr(packets, timeout=timeout, verbose=0) # Send packets
+    if packets:
+        ans, unans = sr(packets, timeout=timeout, verbose=0) # Send packets
     
-    for query, resp in ans:
-        if not resp.haslayer(TCP):
-            continue
-        
-        port = resp[TCP].sport
-        ip_addr = resp[IP].src
+    if packets:
+        for query, resp in ans:
+            if not resp.haslayer(TCP):
+                continue
+            
+            port = resp[TCP].sport
+            ip_addr = resp[IP].src
 
-        if resp[TCP].flags == "SA": # If there is a SYN/ACK, that means the port is open
-            ip[ip_addr].oports.append(port)
+            if resp[TCP].flags == "SA": # If there is a SYN/ACK, that means the port is open
+                ip[ip_addr].oports.append(port)
 
-        elif resp[TCP].flags == "RA": # If there is a RST/ACK, that means the port is closed
-            ip[ip_addr].cports.append(port)
+            elif resp[TCP].flags == "RA": # If there is a RST/ACK, that means the port is closed
+                ip[ip_addr].cports.append(port)

@@ -104,6 +104,8 @@ if __name__ == "__main__":
                         help="Attempts to Identify the service running on each port")
     parser.add_argument('-sVt', '--service-scan-timeout', default=5, type=float,
     		help='The time in seconds to wait for a packet. Default 5 seconds')
+    parser.add_argument('-c', '--cve', action='store_true',
+            help='Check found services for known vulnerabilities.')
     
     #send args to main
     args = parser.parse_args()
