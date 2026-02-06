@@ -132,7 +132,7 @@ if __name__ == "__main__":
     parser.add_argument('-d', '--debug', action='store_true',
     		help="Show extra debug info, and creates a debug pickle")
     parser.add_argument("--top-ports", default="0", choices=["all", "0", "10", "25", "100", "1000"],
-            help="Scan the top x ports on every machine. Options: all, 10, 25, 100, 10000")
+            help="Scan the top x ports on every machine. Options: all, 10, 25, 100, 1000")
     parser.add_argument("-sV", '--service-scan', action="store_true",
                         help="Attempts to Identify the service running on each port")
     parser.add_argument('-sVt', '--service-scan-timeout', default=5, type=float,
