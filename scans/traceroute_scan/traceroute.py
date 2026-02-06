@@ -1,10 +1,11 @@
 """Traceroute functionality using ICMP or TCP packets
 """
 
-from scapy.all import IP, ICMP, TCP, sr1, conf
+from scapy.all import *
 import time
 import argparse
-from custobj import Address_Info, hop
+from custobj import Address_Info
+import random
 
 #shut scapy up
 conf.verb = 0
@@ -168,15 +169,16 @@ def probe_hop_tcp(target_ip: str,
         attempts (int = 3): Number of attempts per hop (default 3)
         
     Returns:
-        (dict[str, str]): Contains 'ip', 'ip_display', 'avg_rtt', 'responses'
+        (dict[str, Any]): Contains 'ip', 'ip_display', 'avg_rtt', 'responses'
     """
     responses = []
     rtt_times = []
     responding_ip = None
     
     for attempt in range(attempts):
+        sport = random.randint(1024,65535)
         #create TCP SYN packet with specific TTL
-        packet = IP(dst=target_ip, ttl=ttl) / TCP(dport=port, flags="S")
+        packet = IP(dst=target_ip, ttl=ttl) / TCP(dport=port, sport=sport, flags="S")
         
         #send packet and wait for response
         start_time = time.time()
@@ -206,7 +208,7 @@ def probe_hop_tcp(target_ip: str,
         return {
             'ip': None,
             'ip_display': '* * *',
-            'avg_rtt': 'Request timed out',
+            'avg_rtt': -1,
             'responses': responses
         }
     else:

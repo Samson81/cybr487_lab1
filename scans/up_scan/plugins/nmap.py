@@ -1,8 +1,8 @@
 """Function that mimics the default nmap scan
 """
 
-from process.CustomMP import TaskRunner
-from scan.plugins import tcp, icmp, arp
+from custom.process.CustomMP import TaskRunner
+from scans.up_scan.plugins import tcp, icmp, arp
 
 # The string to put into the program to call this
 SCAN_TYPE = "nmap"

@@ -7,7 +7,7 @@ def download_exploitdb():
     url = "https://gitlab.com/exploit-database/exploitdb/-/raw/main/files_exploits.csv"
     response = requests.get(url)
     
-    with open('exploits.csv', 'wb') as f:
+    with open('utilities/exploits.csv', 'wb') as f:
         f.write(response.content)
 
 def parse_service_string(service_string):
@@ -40,7 +40,7 @@ def search_exploitdb(service_string: str) -> list[dict[str, str]]:
     Returns:
         (list[dict[str, str]]): A list containing dictionaries representing CVE information
     """
-    if not os.path.exists('exploits.csv'):
+    if not os.path.exists('utilities/exploits.csv'):
         download_exploitdb()
     
     service_name, version = parse_service_string(service_string)
@@ -49,7 +49,7 @@ def search_exploitdb(service_string: str) -> list[dict[str, str]]:
         return []
     
     exploits = []
-    with open('exploits.csv', 'r', encoding='utf-8', errors='ignore') as f:
+    with open('utilities/exploits.csv', 'r', encoding='utf-8', errors='ignore') as f:
         reader = csv.DictReader(f)
         
         for row in reader:

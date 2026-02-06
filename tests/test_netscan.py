@@ -9,7 +9,7 @@ from unittest.mock import Mock, patch
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), '..')))
 
 from analyzer import main
-from netscan import scan_network
+from cybr487_lab1.scans.netscan import scan_network
 
 @patch('netscan.Scan')
 @patch('netscan.normalize_cidr')

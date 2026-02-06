@@ -3,7 +3,7 @@
 
 import argparse
 from parsing.ip_parser import remove_ips, normalize_cidr
-from scan.ip_range_scan import Scan
+from scans.up_scan.ip_range_scan import Scan
 from custobj import Address_Info
 import ipaddress
 

@@ -2,7 +2,7 @@
 """
 from scapy.all import *
 from custobj import Address_Info
-from utils import COMMON_PORTS
+from utilities.utils import COMMON_PORTS
 import random
 
 def scan_ports(ip: dict[str, Address_Info.Address_Info],

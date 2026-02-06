@@ -3,8 +3,13 @@
 **/__pycache__
 **/.idea
 **/.vscode
-visualization.pdf
 
 # Prevent you from actually pushing docs and services
 docs/
 services/
+
+
+# So I do not commit my temporary python files
+
+**/*temp*.py
+.gitignore

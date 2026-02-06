@@ -5,7 +5,7 @@ import threading
 import time
 import itertools
 
-NOT_DONE = threading.Event()
+THREAD_DONE = threading.Event()
 
 # Based on the code from https://superfastpython.com/thread-return-values/
 class CustomThread(threading.Thread):

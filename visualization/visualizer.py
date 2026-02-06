@@ -46,4 +46,4 @@ def visualizer(network_map: dict[str, Address_Info]) -> None:
             graph.add_edge(pydot.Edge(f"{tree_node.ip}{tree_node.depth}", f"{tree_hop.ip}{tree_hop.depth}", penwidth='2.0', labeldistance="2.5", labelangle="25",))
             queue.append(tree_hop)
 
-    graph.write_pdf('visualization.pdf')
+    graph.write_pdf('output/visualization.pdf')
