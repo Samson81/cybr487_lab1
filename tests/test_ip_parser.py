@@ -5,7 +5,7 @@ import os
 #sdd parent directory to path
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), '..')))
 
-from ip_parser import normalize_cidr
+from parsing.ip_parser import normalize_cidr
 
 def test_full_ip_address():
     """Test with a complete IP address (4 octets)"""

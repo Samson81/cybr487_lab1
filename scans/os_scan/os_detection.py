@@ -1,7 +1,4 @@
-from curses import window
-from http.client import responses
 from scapy.all import *
-from scapy.all import IP, TCP, sr1
 from custobj import Address_Info
 
 
@@ -80,6 +77,7 @@ def detect_os_by_ttl_df(ip_dict: dict[str, Address_Info.Address_Info]) -> None:
 
         if response and response.haslayer(TCP):
             ttl = response[IP].ttl
+            window = response[IP].window
             df_set = bool(response[IP].flags & 0x02) !=0
 
             if ttl <= 64 and df_set:

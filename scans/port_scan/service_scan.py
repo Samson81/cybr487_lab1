@@ -3,10 +3,10 @@
 
 import os
 import socket
-from threads.CustomThread import CustomThread
+from custom.threads.CustomThread import CustomThread
 from custobj.Address_Info import Address_Info
-from utils import COMMON_PORTS
-from port.port_identify import identify
+from utilities.utils import COMMON_PORTS
+from scans.port_scan.port_identify import identify
 import concurrent.futures
 
 MULTIPLIER = 16 # Change this to increase the number of threads per CPU

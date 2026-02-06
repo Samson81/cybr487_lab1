@@ -6,15 +6,15 @@
 import os
 import sys
 import argparse
-from netscan import scan_network
-from selfscan import scan_self
-from port.port_scanner import scan_ports
-from port.service_scan import service_scan
-from report import netscan_report, selfscan_report
-from threads.CustomThread import NOT_DONE
+from scans.netscan import scan_network
+from scans.self_scan.selfscan import scan_self
+from scans.port_scan.port_scanner import scan_ports
+from scans.port_scan.service_scan import service_scan
+from report.report import netscan_report, selfscan_report
+from custom.threads.CustomThread import THREAD_DONE
 from parsing.port_parser import Port_Parse
-from visualizer import visualizer
-from os_detection import (detect_os_by_ttl,
+from visualization.visualizer import visualizer
+from scans.os_scan.os_detection import (detect_os_by_ttl,
                          detect_os_by_window,
                          detect_os_by_ttl_df,
                          detect_os_tcp_options)
@@ -26,7 +26,8 @@ def main(args: argparse.Namespace, parser: argparse.ArgumentParser) -> None:
         args (argparse.Namespace): The command-line arguments passed into main
         parse (argparse.ArgumentParser): The command-line argument parser
     """
-    
+    os.makedirs("output", exist_ok=True)
+
     if args.ip is None and not args.selfscan:
         parser.print_help()
     
@@ -88,12 +89,16 @@ def main(args: argparse.Namespace, parser: argparse.ArgumentParser) -> None:
                 import pickle # pickling the state after the run to look at later
                 from datetime import datetime
                 date = datetime.now().strftime("%Y-%m-%d-%H-%M-%S")
-                with open(f"{date}debug.pickle", "wb") as out:
+                with open(f"output/{date}debug.pickle", "wb") as out:
                     pickle.dump(network_map, out, protocol=pickle.HIGHEST_PROTOCOL)  
             
     except KeyboardInterrupt:
         print("\n\nExiting program...")
-        NOT_DONE.set()
+        THREAD_DONE.set()
+        sys.exit(0)
+    except Exception as e: # If any other exception occurs, make sure it ends the thread
+        print(e) 
+        THREAD_DONE.set()
         sys.exit(0)
 
 if __name__ == "__main__":

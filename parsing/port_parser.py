@@ -19,12 +19,12 @@ class Port_Parse:
         """Initializes the Port_Parse object
         """
         try:
-            service_files = os.listdir('services')
+            service_files = os.listdir('utilities/services')
             if len(service_files) < 5: # Make sure all files are there
                 self._get_ports()
         except OSError:
             self._get_ports()
-            service_files = os.listdir('services')
+            service_files = os.listdir('utilities/services')
         
         # Fill all dictionaries globally
         Port_Parse.all = self._read_ports()
@@ -58,7 +58,7 @@ class Port_Parse:
                                         'frequency': port[2]} # This is soley for outputting to a file
             
         
-        os.makedirs('services', exist_ok=True)
+        os.makedirs('utilities/services', exist_ok=True)
         
         top_list = []
 
@@ -84,7 +84,7 @@ class Port_Parse:
                 
             out_json = json.dumps(ports_json, sort_keys=True, indent=2)
 
-            with open(f'services/{i}services.json', "w") as out:
+            with open(f'utilities/services/{i}services.json', "w") as out:
                 out.write(out_json) # output to a file
         
     def _read_ports(self, top: int = -1) -> dict[int, Port]:
@@ -102,7 +102,7 @@ class Port_Parse:
         if top > 0:
             file = str(top)
         
-        with open(f'services/{file}services.json', "r") as inp:
+        with open(f'utilities/services/{file}services.json', "r") as inp:
             data = json.loads(inp.read())
         
         output_dict = {}
