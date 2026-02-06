@@ -7,6 +7,7 @@ import os
 import sys
 import argparse
 from scans.netscan import scan_network
+from scans.up_scan.ip_range_scan import Scan
 from scans.self_scan.selfscan import scan_self
 from scans.port_scan.port_scanner import scan_ports
 from scans.port_scan.service_scan import service_scan
@@ -29,8 +30,13 @@ def main(args: argparse.Namespace, parser: argparse.ArgumentParser) -> None:
     """
     os.makedirs("output", exist_ok=True)
 
-    if args.ip is None and not args.selfscan:
+    if args.ip is None and not args.selfscan and not args.list:
         parser.print_help()
+    
+    if args.list:
+        list_scanner = Scan(None, None, None)
+        list_scanner.list_plugins()
+        sys.exit(0)
     
     try:
         if args.service_scan: # Makes sure that the portscan runs if they chose a service scan      
@@ -108,6 +114,8 @@ if __name__ == "__main__":
     parser.add_argument('-i', '--ip', help="The IP range to scan")
     parser.add_argument('-p', '--protocol',
     		help='The type of scan to perform. Default "arp"')
+    parser.add_argument('-l', '--list', action="store_true",
+                        help="Lists the valid protocols to use, and exits.")
     parser.add_argument('-s', '--selfscan', action='store_true',
     		help="Scans the user's /proc system")
     parser.add_argument('-t', '--timeout', default=2, type=float,
