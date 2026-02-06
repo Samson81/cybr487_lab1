@@ -59,7 +59,11 @@ class Scan:
 
         return plugins
 
-
+    def list_plugins(self):
+        print("Loaded Plugins:")
+        for plugin in self._plugins.keys():
+            print(f" - {plugin}")
+            
     def scan(self) -> dict[str, Address_Info.Address_Info]:
         """Calls the chosen scan types scan function with the IP range
 
@@ -72,7 +76,7 @@ class Scan:
 
         if not scan_function:
             print(f"Undefined Scan Type {self._scan_type}\n Using ARP.")
-            scan_function = self._plugins.get(self._scan_type)
+            scan_function = self._plugins.get("arp")
 
         throbber = CustomThread(loading, not_done=THREAD_DONE) # Creates a loading spinner
 
