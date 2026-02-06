@@ -5,9 +5,10 @@
 **/.vscode
 
 # Prevent you from actually pushing docs and services
-docs/
-services/
-
+**/docs
+**/services
+**/exploit.csv
+**/output
 
 # So I do not commit my temporary python files
 
