@@ -89,11 +89,3 @@ def worker(ip: str, port: int) -> tuple[str, int, str]:
             pass            
     
     return ip, port, service
-
-if __name__ == "__main__":
-    from parsing.port_parser import Port_Parse
-    x = Port_Parse()
-    test_dict = {"192.168.11.50":Address_Info("192.168.11.50"), "192.168.11.59": Address_Info("192.168.11.59")}
-    test_dict["192.168.11.50"].oports = x.port_parse("", top=25)
-    test_dict["192.168.11.59"].oports = [21, 22]
-    service_scan(test_dict, timeout=5)

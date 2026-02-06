@@ -10,7 +10,8 @@ from scans.netscan import scan_network
 from scans.self_scan.selfscan import scan_self
 from scans.port_scan.port_scanner import scan_ports
 from scans.port_scan.service_scan import service_scan
-from report.report import netscan_report, selfscan_report
+from report.report import netscan_report
+from report.print_selfscan import selfscan_report
 from custom.threads.CustomThread import THREAD_DONE
 from parsing.port_parser import Port_Parse
 from visualization.visualizer import visualizer
