@@ -3,7 +3,7 @@
 
 from custobj.Address_Info import Address_Info
 
-def print_os(do_traceroute: bool,
+def os_report(do_traceroute: bool,
              portscan,
              target_info: Address_Info,
              colors: dict[str, str]) -> None:
