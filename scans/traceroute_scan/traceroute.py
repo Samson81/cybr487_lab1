@@ -192,7 +192,7 @@ def make_icmp(target_ip: str, ttl: int, data: bytes = "") -> scapy.layers.inet.I
 
     icmp_packet.type = 8 # Echo request
 
-    return ip_packet/icmp_packet/scapy_data_cache
+    return ip_packet/icmp_packet/data
 
 def make_tcp(target_ip: str, ttl: int, port: int = 80) -> scapy.layers.inet.IP:
     """Creates and returns a TCP SYN packet
