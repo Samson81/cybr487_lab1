@@ -36,6 +36,12 @@ def netscan_report(network_map: dict[str, Address_Info],
     THREAD_DONE.set() # Set event for loading bar to stop
     time.sleep(1) # Make sure it finishes
 
+    if len(sorted_ips) < 1:
+        print(f"\r\n╭{"─" * 54}╮") # 54 is the max length of the below strings
+        print(f"│ {colors['RED']}No Scanned IP Addresses Responded{colors['RESET']}{" " * 19} │\n\
+│ {colors['RED']}Host(s) may be down, or are ignoring the chosen scan{colors['RESET']} │")
+        print(f"╰{"─" * 54}╯")
+
     for idx, (target_ip, target_info) in enumerate(sorted_ips, 1):
         host_report(idx, target_ip, colors)
         

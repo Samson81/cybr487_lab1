@@ -4,9 +4,17 @@
 from custobj.Address_Info import Address_Info
 
 def os_report(do_traceroute: bool,
-             portscan,
+             portscan: str,
              target_info: Address_Info,
              colors: dict[str, str]) -> None:
+    """Displays OS information given in the target_info object
+
+    Args:
+        do_traceroute (bool): Changes what gets output
+        portscan (str): The value passed into the main function containing the ports to scan
+        target_info (Address_Info): The object containing the OS info of it's IP address
+        colors (dict[str, str]): The dictionary of colors for display purposes
+    """
     print(f" │")
     prefix = ' ├─' if do_traceroute or portscan is not None else ' ╰─'
     print(f" │ ╭──────────────────╮")

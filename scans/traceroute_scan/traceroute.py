@@ -3,7 +3,7 @@
 
 from scapy.all import *
 import time
-import argparse
+from argparse import Namespace
 from custobj import Address_Info
 import random
 
@@ -15,7 +15,7 @@ YELLOW = '\033[93m'
 RESET = '\033[0m'
 
 def traceroute(target_info: Address_Info.Address_Info,
-               args: argparse.Namespace) -> None:
+               args: Namespace) -> None:
     """Perform traceroute to target IP using ICMP or TCP
     
     Args:
