@@ -71,3 +71,5 @@ def portscan_report(target_info: Address_Info,
                     
                 if i != len(ports) - 1 and cve_info:
                     print(indent)
+    else:
+        print(f"{prefix} ╰─{colors['RED']}No Scanned Ports Open (Closed or Filtered){colors['RESET']}")
