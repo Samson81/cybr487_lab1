@@ -1,5 +1,7 @@
-# Group Alpha
+# Group Alpha - Network Analyzer
 ## CYBR 487
+
+<img width="827" height="441" alt="screenshot" src="https://github.com/user-attachments/assets/d3ce0d7d-7148-4941-a647-73e3a0159791" />
 
 # Setup and Running
 
